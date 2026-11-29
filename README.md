@@ -190,7 +190,7 @@ Yamlr includes a native Model Context Protocol server. AI coding assistants (Cur
 Yamlr is designed, architected, and maintained by:
 
 * **Nishar A Sunkesala** ([@nisharas](https://github.com/nisharas)) — Creator & Lead Architect  
-  Email: [nisharas@yahoo.com](mailto:nisharas@yahoo.com)
+  Contact: [nishar@yamlr.dev](mailto:nishar@yamlr.dev)
 
 ---
 
