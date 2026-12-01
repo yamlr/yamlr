@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
 ARG TARGETARCH
-ARG YAMLR_VERSION=0.1.4
+ARG YAMLR_VERSION=0.1.5
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \

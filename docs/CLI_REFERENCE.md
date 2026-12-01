@@ -1,7 +1,7 @@
 # 📖 Yamlr Command-Line Interface (CLI) Reference Manual
 
 **Binary:** `yamlr` (Native Rust Core)  
-**Version:** v0.1.4  
+**Version:** v0.1.5  
 **Speed Profile:** Hook (< 2s), CI (< 15s/1000 files), IDE (< 50ms)
 
 ---

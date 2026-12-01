@@ -3,7 +3,7 @@
 > Linters report warnings. Yamlr deterministically repairs them before they ship.
 
 [![CI Matrix](https://github.com/yamlr/yamlr/actions/workflows/release-binaries.yml/badge.svg)](https://github.com/yamlr/yamlr/actions)
-[![Release](https://img.shields.io/badge/release-v0.1.4-blue?style=flat-square)](https://github.com/yamlr/yamlr/releases/tag/v0.1.4)
+[![Release](https://img.shields.io/badge/release-v0.1.5-blue?style=flat-square)](https://github.com/yamlr/yamlr/releases/tag/v0.1.5)
 [![Tests](https://img.shields.io/badge/tests-844%20passed-brightgreen?style=flat-square)](https://github.com/yamlr/yamlr)
 [![Traps](https://img.shields.io/badge/traps%20cataloged-79%20handled-purple?style=flat-square)](docs/HEALING_RULES.md)
 [![VS Code](https://img.shields.io/badge/VS%20Code-yamlr--k8s-blue?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=yamlr.yamlr-k8s)
@@ -40,11 +40,11 @@ code --install-extension yamlr.yamlr-k8s
 
 ### Container Image (GHCR)
 ```bash
-docker run --rm -v $(pwd):/work ghcr.io/yamlr/yamlr:v0.1.4 scan /work
+docker run --rm -v $(pwd):/work ghcr.io/yamlr/yamlr:v0.1.5 scan /work
 ```
 
 ### Pre-Built Binaries
-Multi-platform static binaries with SHA-256 checksums are published on [GitHub Releases](https://github.com/yamlr/yamlr/releases/tag/v0.1.4):
+Multi-platform static binaries with SHA-256 checksums are published on [GitHub Releases](https://github.com/yamlr/yamlr/releases/tag/v0.1.5):
 * **Linux:** `x86_64` (glibc / musl), `aarch64` (ARM64)
 * **macOS:** Apple Silicon (`aarch64`), Intel (`x86_64`)
 * **Windows:** `x86_64` (`yamlr.exe`)
@@ -115,7 +115,7 @@ Enforce clean, self-healed manifests before every Git commit:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.4
+    rev: v0.1.5
     hooks:
       # Safe read-only preview (fails commit and displays diff if repairs needed)
       - id: yamlr-heal
@@ -138,7 +138,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify Manifests with Yamlr
-        uses: yamlr/yamlr-action@v0.1.4
+        uses: yamlr/yamlr-action@v0.1.5
         with:
           path: ./manifests
           k8s-version: '1.36'

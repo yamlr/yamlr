@@ -1,6 +1,6 @@
 # 🛡️ Yamlr Rule Catalog & Autonomous Healing Reference
 
-**Version:** v0.1.4  
+**Version:** v0.1.5  
 **Engine:** Standalone Rust Core (`native_core`) with OpenAPI v3 Embedded Validation  
 **Core Directive:** Safe, zero-assumption, comment-preserving cross-resource auto-repair.
 

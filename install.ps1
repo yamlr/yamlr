@@ -23,7 +23,7 @@ if ($NoVerify -or $env:YAMLR_NO_VERIFY -eq "1") {
 }
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
-    $Version = "v0.1.4"
+    $Version = "v0.1.5"
 }
 
 if ($Version -notmatch '^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$') {

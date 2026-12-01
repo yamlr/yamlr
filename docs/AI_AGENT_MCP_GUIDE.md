@@ -4,7 +4,7 @@
 > [!IMPORTANT]
 > **Why AI Agents Need Yamlr:**  
 > Large Language Models (LLMs) hallucinate Kubernetes configurations: they invent retired API versions, mangle numeric resource units, strip developer comments, and introduce severe indentation errors.  
-> Yamlr provides a sub-5ms, air-gapped, deterministic JSON-RPC MCP server over `stdio` that acts as an in-memory safety gate before AI agents present or commit manifests.
+> Yamlr provides an in-memory sub-15ms, air-gapped, deterministic JSON-RPC MCP server over `stdio` that acts as a local safety gate before AI agents present or commit manifests.
 
 ---
 
@@ -27,7 +27,7 @@ irm https://get.yamlr.dev/install.ps1 | iex
 Verify installation:
 ```bash
 yamlr --version
-# Output: yamlr 0.1.4 (or latest)
+# Output: yamlr 0.1.5 (or latest)
 ```
 
 ---

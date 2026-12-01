@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-01
+
+### Added & Hardened
+- **Cohorts 11–20 Principal SRE Engine Hardening (P0–P2)**:
+  - **Complete Kubernetes Kind Registry (`kind_healer.rs`)**: Populated core/standard Kinds (`Node`, `Endpoints`, `EndpointSlice`, `IngressClass`, `StorageClass`, `CSIDriver`, `CSINode`, `CertificateSigningRequest`, etc.) and added `is_opaque_crd_subtree`.
+  - **Sharder Flow-Array Quote Fix (`sharder_keys.rs`)**: Prevented colon-splitting across quoted flow sequence strings (`["--host", "http://..."]`).
+  - **Container `- env:` Sibling Hijack Guard (`structural_healer.rs`, `storage_ops_healer.rs`)**: Prevented `SemanticNode::find_node_mut` from absorbing container siblings (`image`, `ports`, `name`) under `- env:`.
+  - **S1-by-Default Cross-Resource & Protocol Alignment (`crb_subject_healer.rs`, `rb_subject_healer.rs`, `ingress_tls_healer.rs`, `protocol_contract_healer.rs`)**: Gated fuzzy RBAC ServiceAccount and Ingress TLS rewrites behind explicit opt-in annotations (`Advisory [...]` by default) and preserved explicit `http2`, `h2c`, and `grpc-web` `appProtocol` values.
+  - **Closed-World CRD & Tooling Schema Boundaries (`typo_healer.rs`, `enum_healer.rs`, `numeric_type_healer.rs`, `dangling_key_healer.rs`, `storage_ops_healer.rs`)**: Isolated external tooling configs (`kind.x-k8s.io`, `k3d.io`, `ctlptl.dev`, `eksctl.io`) and opaque CRD payload subtrees (`HelmRelease.spec.values`, `Kustomization.spec.postBuild`, `Promise.spec.workflows`) from built-in Kubernetes heuristics.
+  - **Comment & Go-Template Safe Syntax Handling (`orphaned_indent_healer.rs`, `heal_cmd.rs`)**: Protected commented empty-flow lines (`# emptyDir: {}`) from `SYN-019` and validated `{{ ... }}` masked templates with `serde_yaml` before running raw-text heuristics.
+  - **Safe `v1` Migrations & Post-Heal Authority Canary (`api_deprecation_healer.rs`, `heal_gates.rs`, `heal_writer.rs`)**: Guarded `CertificateSigningRequest` (`spec.signerName`) and Webhook `v1` migrations (`sideEffects`, `admissionReviewVersions`) and enforced fail-closed Post-Heal Authority Canary checks prior to preview or write.
+  - **Minimal Diff Hygiene (`reconstructor.rs`, `heal_document.rs`)**: Preserved interior blank lines, exact inline `#` comment whitespace alignment, and leading `---` markers on single-document streams.
+
 ## [0.1.4] - 2026-11-27
 
 ### Added

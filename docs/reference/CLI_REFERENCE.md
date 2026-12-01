@@ -1,6 +1,6 @@
 # Canonical CLI Reference
 
-Yamlr is architected as an ultra-high performance native systems binary compiled in Rust (`yamlr v0.1.3`). It operates directly on raw YAML ASTs and the Kubernetes OpenAPI resolution plane to audit, format, and autonomously heal Kubernetes manifests with deterministic layout and comment preservation.
+Yamlr is architected as an ultra-high performance native systems binary compiled in Rust (`yamlr v0.1.5`). It operates directly on raw YAML ASTs and the Kubernetes OpenAPI resolution plane to audit, format, and autonomously heal Kubernetes manifests with deterministic layout and comment preservation.
 
 This reference provides a complete, 100% code-verified specification of all commands, flags, arguments, exit codes, and operational failure modes supported by the native engine.
 
