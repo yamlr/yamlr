@@ -1,6 +1,6 @@
 # yamlr — Kubernetes Manifest Safety & Healing Engine
 
-![Version](https://img.shields.io/badge/version-0.1.5-blue?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.1.6-blue?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Kubernetes-lightgrey?style=flat-square)
 ![Engine](https://img.shields.io/badge/core-Rust--Native-orange?style=flat-square)
 ![License](https://img.shields.io/badge/license-Proprietary-blue?style=flat-square)

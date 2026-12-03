@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-03
+
+### Added & Hardened
+- **Workspace Config & Policy Persistence (`config_loader.rs`, `policy_loader.rs`, `vap_cmd.rs`, `scan_manifest.rs`, `utility_cmds.rs`)**:
+  - Persists ingested `ValidatingAdmissionPolicy` CEL rules to `.yamlr/policies/*.vap.json` and evaluates workspace `.vap.json` and `.rego` rules during `yamlr scan`.
+  - Extended embedded CEL evaluator with `.all()`, `.exists()`, `.startsWith()`, `.endsWith()`, `.contains()` and fixed exported CEL rules to cover both bare `Pod` (`object.spec.containers`) and workload templates (`object.spec.template.spec.containers`).
+  - Added strict suffix matching (`endswith`) to the Rego compiler.
+  - Wired `.yamlr.yaml` workspace defaults (`k8s_version`, `fail_on`, `schema_gate`, `schemas.custom_crds_dir`) uniformly across `scan`, `check`, `metrics`, and `heal`.
+  - Wired live `utility_cmds::execute_rules` registry inspection, OpenAPI schema property lookup in `lsp_handlers::handle_hover`, and dynamic findings summary in `yamlr demo`.
+- **Blue/Red/Black Team Security Hardening (`rollback.rs`, `grpc/server.rs`, `webhook_cmd.rs`, `heal_writer.rs`, `cache/mod.rs`, `signature.rs`, `oci.rs`)**:
+  - Confined heal/scan/rollback file resolution against escaping symlinks, skipped symlink entries in recursive `WalkDir` traversals and OCI chart tar unpacking, and enforced regular-file journal checks in `rollback.rs`.
+  - Hardened loopback RPC HTTP/1.1 parser against request smuggling (`Transfer-Encoding`, duplicate `Content-Length`), DNS rebinding (non-loopback `Host` `403`), route prefix bypasses, JSON error escaping, and RAII connection slot release across both `rpc` and `webhook` servers.
+  - Hardened POSIX/Windows git `pre-commit` hooks and `fleet` git ref validation (`--` argument delimiters and ref-name checks).
+  - Switched `ScanCache` & multi-document `signature.rs` HMAC verification to constant-time `mac.verify_slice`, normalized multi-document streams for HMAC signing, folded `.yamlr.yaml` & `.yamlr/policies/*` hashes into scan cache keys, enforced `0o600` cache permissions on Unix, added `exceeds_yaml_alias_limit` YAML bomb guard, and rejected SSRF `@`/`?`/`#` characters in `gateway_url()`.
+- **Telemetry, Admission & Minimal Diff Hygiene (`metrics_cmd.rs`, `attestation.rs`, `tls_config.rs`, `ref_alignment.rs`, `surgical_patch.rs`)**:
+  - Replaced synthetic hour/dollar estimates in `yamlr metrics` (`stats`, `pulse`, `roi`) with real schema/syntax, integrity/reference, deprecation, policy violation, topology edge, and auto-fixable counts.
+  - Scoped `security/attestation.rs` accurately to offline canonical SHA-256 In-Toto SLSA v0.2 provenance and static `@sha256:...` digest pinning.
+  - Implemented `WebPkiClientVerifier` mTLS client CA verification (`--client-ca` / `YAMLR_WEBHOOK_CLIENT_CA`), bounded concurrency (`64` connections -> HTTP 503), and `WebhookRateLimiter` (HTTP 429) in the admission webhook server.
+  - Extracted shared `healers/ref_alignment.rs` helper across ConfigMap, Secret, PVC, ServiceAccount, and referential link healers.
+  - Added `cli/surgical_patch.rs` semantic equivalence pass inside `heal_document.rs` and exposed exact schema/integrity violation `line_number` and `[RULE-ID]` codes in `grpc/service.rs`.
+- **Legacy Cleanup (`yamlr upgrade` / `yamlr migrate`)**:
+  - Separated `yamlr upgrade` (CLI release upgrade instructions) from `yamlr migrate` (Kubernetes API modernization), removed `legacy/python_v1/` and `catalog/` from `tests/` dependencies, and kept all Rust modules strictly `< 500` LOC.
+
 ## [0.1.5] - 2026-12-01
 
 ### Added & Hardened

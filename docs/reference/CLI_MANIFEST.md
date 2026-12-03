@@ -61,11 +61,11 @@ Yamlr is the **Autonomous Manifest Control Plane** for Kubernetes. This document
 
 ---
 
-### `yamlr upgrade` / `migrate`
+### `yamlr migrate`
 **Purpose**: Migrate deprecated Kubernetes APIs to the latest supported versions.
-**Syntax**: `yamlr upgrade --to <VERSION>`
+**Syntax**: `yamlr migrate --to <VERSION> [PATH]`
 **Example**:
-- `yamlr upgrade --to 1.31` (Rewrites Networking v1beta1 to v1, etc.)
+- `yamlr migrate --to 1.36 ./manifests` (Rewrites Networking v1beta1 to v1, etc.)
 
 ---
 

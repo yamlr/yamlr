@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath("../src"))
 project = "Yamlr"
 copyright = f"{datetime.now().year}, Yamlr Team"
 author = "Nishar A Sunkesala"
-release = "0.1.4"
+release = "0.1.6"
 
 # -- General configuration ---------------------------------------------------
 

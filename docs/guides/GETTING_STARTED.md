@@ -70,7 +70,7 @@ Output:
 ```text
 === Yamlr System & Environment Doctor ===
 Platform:     linux / x86_64
-Version:      0.1.5 (Rust Native Standalone Core)
+Version:      0.1.6 (Rust Native Standalone Core)
 -----------------------------------------
 [Check] Embedded K8s OpenAPI Schemas: PASSED (v1.21 - v1.37+ loadable, default v1.36)
 [Check] Forensic Catalogs & CIS Rules: PASSED (79 production traps, 16 deprecations)

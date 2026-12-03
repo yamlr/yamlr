@@ -1,40 +1,29 @@
 # yamlr roi
 
-**Manifest Quality & Engineering Impact Analysis**
+**Workspace Health, Blast Radius & Remediation Telemetry**
 
-Displays verified manifest health metrics, defect remediation impact, and reliability statistics computed across Kubernetes workspaces.
+Displays factual workspace telemetry computed directly from Kubernetes manifest ASTs, schema validation, API deprecations, and cross-resource topology (`roi` / `impact` are aliases for `yamlr metrics`, `stats`, and `pulse`).
 
 ## Usage
 ```bash
-yamlr roi [PATH] [FLAGS]
-yamlr impact [PATH] [FLAGS]
+yamlr roi [PATH] [--json] [-o text|json]
+yamlr impact [PATH] [--json] [-o text|json]
 ```
 
-## Description
-The `roi` command (aliased to `impact`) provides factual engineering analytics on the reliability value delivered by Yamlr's automated manifest parsing and remediation engine. Rather than using speculative financial models, Yamlr measures direct technical outcomes across syntax, schema, and relational topology.
-
 ## Flags
-*   `-h, --help`: Show this help message.
-*   `--output=json`: Output statistics as machine-readable structured JSON.
-*   `--verbose`: Full execution breakdown of analyzed resources.
-*   `-q`, `--quiet`: Minimal output mode (exit codes only).
+* `-h, --help`: Show this help message.
+* `--json` / `-o json`: Output structured JSON telemetry report.
 
 ## Metrics Displayed
-*   **Manifests Analyzed**: Total Kubernetes manifest files discovered and ingested.
-*   **Documents Parsed**: Discrete YAML document streams partitioned and validated.
-*   **Outages Prevented**: Critical cross-resource link failures (e.g. dangling Service selectors, orphaned Ingress backends, broken ConfigMap/Secret references) intercepted before cluster deployment.
-*   **Violations Remediated**: Schema errors, missing required fields, and policy violations safely fixed.
-*   **API Deprecations Upgraded**: Obsolete Kubernetes API versions automatically transitioned to stable counterparts.
-*   **Integrity Risk Mitigated**: Cumulative severity-weighted risk reduction score.
+* **Files Analyzed & Total Resources**: Valid Kubernetes manifests and workloads, configs, and networking resources discovered.
+* **Cross-Resource Edges & Avg Blast Radius**: Topology edges across Services, Deployments, ConfigMaps, Secrets, Ingresses, and PVCs.
+* **Audit & Repair Readiness**: Real schema/syntax, integrity/reference, deprecated API, policy violation counts, auto-fixable finding count, and workspace `health_score` (`0–100`).
 
 ## Examples
 ```bash
-# View workspace manifest quality and impact
 yamlr roi ./k8s
-
-# Export factual impact metrics for CI reporting or observability
-yamlr roi ./k8s --output=json
+yamlr roi ./k8s --json
 ```
 
 ---
-*Note: All telemetry is computed hermetically and locally from manifest AST and topological graphs. Zero data egress.*
+*Note: Telemetry is computed offline with zero external data egress.*

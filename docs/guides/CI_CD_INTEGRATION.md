@@ -81,7 +81,7 @@ If your team uses the Python-based `pre-commit` framework, add this to `.pre-com
 ```yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.5
+    rev: v0.1.6
     hooks:
       - id: yamlr-scan
         args: ["--fail-on", "error"]

@@ -143,10 +143,10 @@ Yamlr detects and fixes.
 Upgrade cluster → manifests break.
 
 ```bash
-yamlr upgrade . --to 1.31  # Also: yamlr migrate . --to 1.31
+yamlr migrate . --to 1.36
 ```
 
-Covers K8s 1.9 → 1.31. Automatically migrates deprecated APIs safely.
+Covers K8s 1.21 → 1.37+. Automatically migrates deprecated APIs safely.
 
 ---
 
@@ -340,10 +340,10 @@ Yamlr exposes `scan_manifest`, `heal_manifest`, and `why` tools to connected edi
 ## Kubernetes Upgrade Migration
 
 ```bash
-yamlr upgrade . --to 1.31  # Also: yamlr migrate . --to 1.31
+yamlr migrate . --to 1.36
 ```
 
-Covers K8s 1.9 through 1.31 (forward-looking to 1.32).
+Covers K8s 1.21 through 1.37+.
 Forward-only safe migration.
 
 ---
@@ -449,20 +449,20 @@ yamlr heal yamlr-demo/ --diff
 
 ---
 
-# 📊 Project Health & ROI
+# 📊 Project Health & Telemetry
 
-Yamlr tracks its impact locally and provides per-application safety scoring.
+Yamlr inspects workspace manifests locally and reports real schema/integrity counts, topology edges, and auto-fix readiness.
 
 ```bash
 yamlr stats
-yamlr stats --apps    # Detailed per-app safety report
+yamlr stats --json    # Machine-readable workspace health telemetry
 ```
 
 Shows:
 
-* Fixes applied
-* Time saved
-* Detection coverage
+* Schema, syntax & integrity findings
+* Deprecated APIs & policy violations
+* Cross-resource topology edges & auto-fixable findings
 * **App Safety Score** (0-100)
 * Top Risk Categories (Security, Availability, etc.)
 
@@ -470,31 +470,28 @@ No telemetry leaves your machine.
 
 ---
 
-# 📈 Executive ROI & Safety Dashboards
+# 📊 Workspace Health & Telemetry
 
-Yamlr provides high-level diagnostics for engineering leaders and founders to justify budgets and track ecosystem health.
+Yamlr provides real workspace telemetry derived directly from schema validation, API deprecation checks, cross-resource topology edges, and dry-run remediation analysis.
 
 ```bash
-yamlr roi              # Business Value: Engineering hours saved & project rank
-yamlr roi --badge      # Generate a Shields.io ROI badge for your README
-yamlr stats            # Local telemetry: Files healed & ROI summary
-yamlr stats --apps     # Detailed per-app safety report & blast-radius
-yamlr pulse            # Founder Intelligence: Aggregate rule efficacy & coverage
+yamlr metrics .        # Full workspace telemetry (schema, integrity, deprecated APIs, auto-fixable count)
+yamlr metrics . --json # Machine-readable JSON telemetry report
+yamlr stats .          # Alias for yamlr metrics
+yamlr pulse .          # Fleet health telemetry banner + topology risk
+yamlr roi .            # Resource footprint, blast radius, and readiness summary
 ```
 
 ---
 
 # Diagnostic & Support
 
-### `yamlr diagnose`
-Deep-dive analysis with elevated verbosity for environment-specific debugging.
+### `yamlr diagnose` / `yamlr doctor`
+Deep-dive engine diagnostic checking embedded OpenAPI schemas, `.yamlr.yaml` config, and loaded `.yamlr/policies/`.
 ```bash
+yamlr doctor --verbose
 yamlr diagnose .
-yamlr diagnose . --output json  # Machine-readable debug output
-yamlr diagnose . --bundle       # [PRO] Export anonymized founder-ready support zip
 ```
-
-The `--bundle` command creates a `yamlr-bundle-<timestamp>.zip` containing anonymized telemetry, configuration summaries, and environment data to help with strategic review.
 
 ---
 

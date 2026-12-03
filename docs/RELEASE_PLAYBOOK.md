@@ -163,9 +163,9 @@ The complete set of release packages placed in `dist/vX.Y.Z/`:
 | `yamlr-macos-aarch64.tar.gz` | macOS Apple Silicon (arm64) | GitHub Actions `macos-latest` (M-series) runner |
 | `yamlr-k8s-X.Y.Z.vsix` | VS Code Extension Package | `cd vscode && npx @vscode/vsce package` |
 | `THIRD_PARTY_NOTICES_RUST.txt` | Rust License Attribution | `cargo about generate --locked --fail about.hbs` |
-| `yamlr-sbom-*.cdx.json` (x5) | CycloneDX SBOMs | `anchore/sbom-action` for all 5 targets |
+| `yamlr-sbom-*.cdx.json` (x5) | CycloneDX SBOMs (Mandatory) | `anchore/sbom-action` or `cargo-cyclonedx`/`syft` for all 5 OS/arch targets (`windows-x86_64`, `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`) |
 | `SHA256SUMS.txt` / `checksums.txt` | Checksum Manifests | `sha256sum *` |
-| SLSA Provenance Attestation | Supply chain integrity | `actions/attest@v4.2.1` |
+| SLSA Provenance Attestation | Supply chain integrity (Mandatory) | `actions/attest@v4.2.1` signed from `yamlr` GitHub individual account repo (`yamlr/yamlr` PAT/workflow) |
 
 ---
 
@@ -200,18 +200,32 @@ The complete set of release packages placed in `dist/vX.Y.Z/`:
   ```
 
 #### Channel E: PyPI Registry (`pypi.org/project/yamlr`)
-- Build wheels & sdist:
-  - Windows: `maturin build --release --manifest-path native_core/Cargo.toml`
-  - Linux: build via manylinux container / Linux VM
-  - macOS: build on macOS runner
-  - Source distribution: `maturin sdist` (must contain `LICENSE` at root per PEP 639)
+- **Mandatory Binary Wheels (Zero-Rust-Toolchain Install Guarantee):** `pip install yamlr` and `pipx install yamlr` must NEVER force Linux/macOS/Windows end-users to compile Rust from `.tar.gz`. Every release **MUST** build & upload pre-compiled `cp310-abi3` `.whl` files for all supported OS/architectures alongside the `.tar.gz` sdist:
+  - Windows (`win_amd64`): `maturin build --release --manifest-path native_core/Cargo.toml`
+  - Linux (`manylinux_x86_64` & `manylinux_aarch64`): build via local `FixMyK8s` VM / manylinux container (`messense/maturin-action` on `yamlr/yamlr` CI)
+  - macOS (`macosx_arm64` / `macosx_11_0_arm64` & `macosx_x86_64`): build via `yamlr/yamlr` macOS runners in `.github/workflows/release.yml` when available (do NOT use `yshaikyshaik` for anything except standalone macOS binary tarballs)
+  - Source distribution (`sdist`): `maturin sdist`
+  - **PEP 639 License Packaging Guard:** Ensure the sdist tarball (`yamlr-X.Y.Z.tar.gz`) contains `yamlr-X.Y.Z/LICENSE` at the top level archive root (matching `License-File: LICENSE` in `PKG-INFO`). If `maturin` nests it under `native_core/LICENSE`, inject the root `LICENSE` into the tarball to prevent PyPI Warehouse from rejecting the upload with HTTP 400 Bad Request.
 - Upload to PyPI:
   ```bash
   python -m twine upload dist/vX.Y.Z/yamlr-X.Y.Z* -u __token__ -p <PYPI_TOKEN>
   ```
+- Verify live:
+  ```bash
+  python -m pip index versions yamlr
+  # Ensure LATEST reflects X.Y.Z
+  ```
 
 #### Channel F: GitHub Container Registry (`ghcr.io/yamlr/yamlr`)
-- Verify `Dockerfile` has `ARG YAMLR_VERSION=X.Y.Z`.
+- Verify `Dockerfile` has:
+  - `FROM ubuntu:24.04` (Crucial: Ubuntu 24.04 LTS provides GLIBC 2.39, preventing `GLIBC_2.39 not found` failures when running ARM64 binaries built on GitHub Actions `ubuntu-24.04-arm`).
+  - Binary download command with dedicated User-Agent and GitHub Release fallback:
+    ```dockerfile
+    RUN (curl -fsSL -A "yamlr-docker-builder" "https://get.yamlr.dev/v${YAMLR_VERSION}/yamlr-linux-${ARCH}.tar.gz" || \
+         curl -fsSL -A "yamlr-docker-builder" "https://github.com/yamlr/yamlr/releases/download/v${YAMLR_VERSION}/yamlr-linux-${ARCH}.tar.gz") | tar -xz -C /usr/local/bin \
+        && chmod +x /usr/local/bin/yamlr \
+        && /usr/local/bin/yamlr version
+    ```
 - Trigger `.github/workflows/docker-publish.yml` in `yamlr/yamlr`.
 - Verify multi-arch images (`linux/amd64` and `linux/arm64`) under:
   - `ghcr.io/yamlr/yamlr:latest`
@@ -219,14 +233,23 @@ The complete set of release packages placed in `dist/vX.Y.Z/`:
   - `ghcr.io/yamlr/yamlr:vX.Y.Z`
 
 #### Channel G: VS Code Marketplace & Open VSX Registry
-- Publish to Visual Studio Marketplace:
+- Build VSIX package:
   ```bash
   cd vscode
-  npx @vscode/vsce publish --packagePath yamlr.vsix -p <VSCE_PAT>
+  npm install
+  npx @vscode/vsce package --out ../dist/vX.Y.Z/yamlr-k8s-X.Y.Z.vsix
   ```
+- Publish to Visual Studio Marketplace:
+  - Automated via VSCE PAT:
+    ```bash
+    npx @vscode/vsce publish --packagePath dist/vX.Y.Z/yamlr-k8s-X.Y.Z.vsix -p <VSCE_PAT>
+    ```
+  - Or Manual Portal Upload:
+    - Log into [Visual Studio Marketplace Management Portal](https://marketplace.visualstudio.com/manage)
+    - Select publisher `yamlr` -> `yamlr-k8s` -> Update -> Upload `yamlr-k8s-X.Y.Z.vsix`
 - Publish to Open VSX Registry (Cursor, Gitpod, VSCodium):
   ```bash
-  npx ovsx publish yamlr.vsix -p <OVSX_PAT>
+  npx ovsx publish dist/vX.Y.Z/yamlr-k8s-X.Y.Z.vsix -p <OVSX_PAT>
   ```
 
 ---

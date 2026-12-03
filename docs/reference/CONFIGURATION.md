@@ -50,12 +50,15 @@ version: 1
 project_type: "Standard Kubernetes Manifests" # Detected project type
 
 # Target Kubernetes version for schema validation and API deprecation checks.
-# Supported versions: "1.21" through "1.37+" (Defaults to "1.30").
-k8s_version: "1.30"
+# Supported versions: "1.21" through "1.37+" (Defaults to "1.36").
+k8s_version: "1.36"
 
-# CI/CD Gate Threshold: error, warning, info
+# CI/CD Gate Threshold: error, warning, note, any, info, none
 # Scan/check commands return exit code 1 if violations meet or exceed this level.
 fail_on: "error"
+
+# Pre-write AST validation delta gate: enforce | shadow | off
+schema_gate: "enforce"
 
 # Autonomous Healing Policies
 healing:

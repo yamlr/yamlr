@@ -27,7 +27,7 @@ irm https://get.yamlr.dev/install.ps1 | iex
 Verify installation:
 ```bash
 yamlr --version
-# Output: yamlr 0.1.5 (or latest)
+# Output: yamlr 0.1.6 (or latest)
 ```
 
 ---

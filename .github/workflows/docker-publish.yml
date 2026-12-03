@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Yamlr version to build (e.g. 0.1.5)'
+        description: 'Yamlr version to build (e.g. 0.1.6)'
         required: false
-        default: '0.1.5'
+        default: '0.1.6'
   release:
     types: [published]
 
@@ -44,7 +44,7 @@ jobs:
             VERSION="${{ github.event.release.tag_name }}"
             VERSION="${VERSION#v}"
           else
-            VERSION="0.1.5"
+            VERSION="0.1.6"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 

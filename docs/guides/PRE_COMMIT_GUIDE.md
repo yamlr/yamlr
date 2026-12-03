@@ -12,7 +12,7 @@ Add Yamlr directly to your repository's `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.5
+    rev: v0.1.6
     hooks:
       # Option A (Recommended): Safe read-only preview (blocks commit and shows diff if repairs needed)
       - id: yamlr-heal

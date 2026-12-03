@@ -32,5 +32,5 @@ yamlr catalog list
 .SH "LAZY FETCHING"
 As of Yamlr v1.0, you rarely need to run \fByamlr catalog update\fR manually.
 .PP
-If you run \fByamlr upgrade --to 1.32\fR and the v1.32 schema is missing, Yamlr will \fBautomatically download it\fR for you in the background.
+If you run \fByamlr migrate --to 1.36\fR or \fByamlr scan -k 1.38\fR, Yamlr loads embedded schemas or fetches newer baseline overrides cleanly.
 .PP

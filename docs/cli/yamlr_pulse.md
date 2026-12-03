@@ -1,24 +1,20 @@
 # yamlr pulse
-[STRATEGIC] Founder Strategic Intelligence: View aggregate rule efficacy, ecosystem ROI, and healing failure metrics.
+
+**Workspace Health Telemetry & Topology Summary**
+
+Displays live workspace telemetry, cross-resource topology risk, and auto-remediation readiness (`pulse` is an alias for `yamlr metrics`, `stats`, `roi`, and `impact`).
 
 ## Usage
 ```bash
-yamlr pulse
+yamlr pulse [TARGET] [--json] [-o text|json]
 ```
 
 ## Description
-Provides high-fidelity strategic telemetry for executive stakeholders.
-- **Rule Efficacy**: Identify which rules are triggering most across the ecosystem.
-- **Ecosystem ROI**: Total financial-equivalent value reclaimed by automated healing.
-- **Fail-Pulse Dashboard**: Real-time tracking of healing failure rates across the fleet. This allows founders to identify rule regressions or schema drift that prevents automated remediation.
+Evaluates target manifests offline against embedded OpenAPI schemas, deprecation catalogs, `.yamlr/policies/` custom rules, and cross-resource topology graphs without fabricated financial estimates:
+- **Topology Risk**: Cross-resource dependency edges and average blast-radius percentage.
+- **Real Finding Breakdown**: Schema/syntax, integrity/reference, deprecated API, and workspace policy violation counts.
+- **Remediation Readiness**: Exact count of findings auto-repairable by `yamlr heal` plus overall workspace health score (`0–100`).
 
 ## Flags
-* `--output`: Output format (`text` or `json`).
-
-### Universal Expert Flags
-Available across primary commands:
-
-*   **`--timing`**: [PERFORMANCE] Output surgical execution timing breakdown.
-*   **`--timing-file <FILE>`**: [PERFORMANCE] Save performance profiling data to a JSON file.
-*   **`--verbose`**: Full audit logs and engine stages.
-*   `-q`, `--quiet`: Minimal output mode (exit codes only).
+* `-o, --output <text|json>` / `--json`: Select text summary or JSON telemetry output.
+* `-h, --help`: Show help message.

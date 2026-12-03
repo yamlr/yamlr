@@ -156,10 +156,10 @@ Upgrade cluster → manifests break.
 .PP
 .nf
 .RS
-yamlr upgrade . --to 1.31  # Also: yamlr migrate . --to 1.31
+yamlr migrate . --to 1.36
 .RE
 .fi
-Covers K8s 1.9 → 1.31. Automatically migrates deprecated APIs safely.
+Covers K8s 1.21 → 1.37+. Automatically migrates deprecated APIs safely.
 .PP
 ---
 .PP
@@ -364,12 +364,12 @@ Yamlr exposes `scan_manifest`, `heal_manifest`, and `why` tools to connected edi
 
 .RE
 .fi
-yamlr upgrade . --to 1.31  # Also: yamlr migrate . --to 1.31
+yamlr migrate . --to 1.36
 .PP
 .nf
 .RS
 
-Covers K8s 1.9 through 1.31 (forward-looking to 1.32).
+Covers K8s 1.21 through 1.37+.
 Forward-only safe migration.
 
 ---
@@ -487,22 +487,22 @@ yamlr heal yamlr-demo/ --diff
 
 # 📊 Project Health & ROI
 
-Yamlr tracks its impact locally and provides per-application safety scoring.
+Yamlr inspects workspace manifests locally and reports real schema/integrity counts, topology edges, and auto-fix readiness.
 
 .RE
 .fi
 yamlr stats
 .PP
-yamlr stats --apps    # Detailed per-app safety report
+yamlr stats --json    # Machine-readable workspace health telemetry
 .PP
 .nf
 .RS
 
 Shows:
 
-* Fixes applied
-* Time saved
-* Detection coverage
+* Schema, syntax & integrity findings
+* Deprecated APIs & policy violations
+* Cross-resource topology edges & auto-fixable findings
 * **App Safety Score** (0-100)
 * Top Risk Categories (Security, Availability, etc.)
 
@@ -512,19 +512,19 @@ No telemetry leaves your machine.
 
 # 📈 Executive ROI & Safety Dashboards
 
-Yamlr provides high-level diagnostics for engineering leaders and founders to justify budgets and track ecosystem health.
+Yamlr provides real workspace telemetry derived from schema checks, deprecated APIs, cross-resource topology edges, and dry-run auto-repair readiness.
 
 .RE
 .fi
-yamlr roi              # Business Value: Engineering hours saved & project rank
+yamlr metrics .        # Full workspace telemetry (schema, integrity, deprecated APIs, auto-fixable count)
 .PP
-yamlr roi --badge      # Generate a Shields.io ROI badge for your README
+yamlr metrics . --json # Machine-readable JSON telemetry report
 .PP
-yamlr stats            # Local telemetry: Files healed & ROI summary
+yamlr stats .          # Alias for yamlr metrics
 .PP
-yamlr stats --apps     # Detailed per-app safety report & blast-radius
+yamlr pulse .          # Fleet health telemetry banner & topology risk
 .PP
-yamlr pulse            # Founder Intelligence: Aggregate rule efficacy & coverage
+yamlr roi .            # Resource footprint, blast radius, and readiness summary
 .PP
 .nf
 .RS

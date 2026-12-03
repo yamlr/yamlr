@@ -99,10 +99,10 @@ Yamlr detects and fixes.
 Upgrade cluster → manifests break.
 
 ```bash
-yamlr upgrade . --to 1.31
+yamlr migrate . --to 1.36
 ```
 
-Covers K8s 1.9 → 1.31. Automatically migrates deprecated APIs safely.
+Covers K8s 1.21 → 1.37+. Automatically migrates deprecated APIs safely.
 
 ---
 
@@ -218,10 +218,10 @@ yamlr heal . --apply
 ## Kubernetes Upgrade Migration
 
 ```bash
-yamlr upgrade . --to 1.31
+yamlr migrate . --to 1.36
 ```
 
-Covers K8s 1.9 through 1.31 (forward-looking to 1.32).
+Covers K8s 1.21 through 1.37+.
 Forward-only safe migration.
 
 ---

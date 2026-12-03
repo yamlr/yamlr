@@ -29,4 +29,4 @@ yamlr catalog list
 ## Lazy Fetching
 As of Yamlr v1.0, you rarely need to run `yamlr catalog update` manually.
 
-If you run `yamlr upgrade --to 1.32` and the v1.32 schema is missing, Yamlr will **automatically download it** for you in the background.
+If you run `yamlr migrate --to 1.36` or `yamlr scan -k 1.38`, Yamlr loads embedded schemas or fetches newer baseline overrides automatically.
