@@ -1,12 +1,52 @@
-Yamlr Community & Evaluation License
+YAMLR PROPRIETARY & COMMERCIAL SOFTWARE LICENSE
+(All Rights Reserved)
 
-Copyright (c) 2026 Yamlr Team <contact@yamlr.dev>. All rights reserved.
+Copyright (c) 2026 Yamlr Inc. All Rights Reserved.
 
-Redistribution and use in binary forms, without modification, are permitted provided that the following conditions are met:
+IMPORTANT: PLEASE READ THIS SOFTWARE LICENSE AGREEMENT CAREFULLY BEFORE DOWNLOADING,
+INSTALLING, COPYING, OR USING THIS SOFTWARE.
 
-1. Free Individual Use: The binary distribution of the Yamlr CLI is free for individual developers, local evaluation, academic research, and non-commercial open-source development workflows.
-2. Attribution: Any redistribution of the binary or public integration documentation must retain the above copyright notice, this list of conditions, and the following disclaimer.
-3. Commercial & Automated Enterprise Use: Automated multi-user organizational use, automated CI/CD gating across commercial development teams, and enterprise GitOps controller deployments require an active Enterprise Subscription license from Yamlr. See https://yamlr.dev/pro for licensing terms.
+1. PROPRIETARY RIGHTS AND OWNERSHIP
+This software ("Yamlr"), including its source code, object code, documentation,
+architecture, data models, algorithms, and interface designs, is the proprietary
+and confidential intellectual property of Yamlr Inc ("Licensor").
+Yamlr is protected by international copyright laws and applicable trade secret laws.
 
-DISCLAIMER:
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES.
+2. GRANT OF LICENSE
+Subject to the terms of this Agreement:
+a) Community & Single-Repository CI Use (Free Tier): You are granted a perpetual,
+   irrevocable (subject to compliance with this Agreement), non-exclusive,
+   non-transferable, royalty-free license to install and execute the Free
+   Community tier of Yamlr (including local CLI workflows, `scan`, `check`,
+   `heal`, `migrate`, `fmt`, `diff`, `sarif`, pre-commit hooks, IDE extension,
+   and single-repository CI/CD pipelines) for personal, educational, open-source,
+   or internal commercial single-repository development and deployment
+   validation purposes.
+b) Commercial Team, Fleet & Enterprise Use: Multi-repository fleet orchestration
+   (`yamlr fleet`), organization-wide automated PR bots, custom organizational
+   compliance policy packs, air-gapped enterprise distribution, commercial SaaS
+   or managed-service hosting, OEM redistribution, or commercial SLA support
+   requires a valid, active Team or Enterprise license issued by the Licensor.
+
+3. RESTRICTIONS
+You may NOT:
+a) Decompile, reverse engineer, disassemble, or attempt to derive the underlying
+   source code of compiled native components or cryptographic services.
+b) Sub-license, lease, rent, sell, distribute, or host Yamlr as a managed service
+   or SaaS offering without prior written authorization from the Licensor.
+c) Remove, alter, or obscure any proprietary notices, copyright marks, or license
+   identifiers contained within Yamlr or its documentation.
+d) Bypass, disable, or circumvent any license validation or cryptographic verification
+   mechanisms.
+
+4. DISCLAIMER OF WARRANTIES
+YAMLR IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE
+FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT,
+OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE.
+
+5. TERMINATION
+This license is effective until terminated. Your rights under this license will
+terminate automatically without notice from the Licensor if you fail to comply with
+any term(s) of this Agreement.
