@@ -1,88 +1,60 @@
 # CI/CD Integration & Automated Gating
 
-Yamlr is architected as an ultra-fast, zero-overhead gatekeeper for continuous integration and continuous deployment pipelines. Compiled in native Rust, Yamlr scans thousands of manifests in milliseconds with zero JVM/Node startup latency, requires zero network connectivity, and adheres strictly to POSIX exit codes and SARIF 2.1.0 reporting standards.
+Run Yamlr locally on developer laptops, in Git pre-commit hooks, and in CI pipelines with deterministic exit codes and OASIS SARIF 2.1.0 output.
 
 ---
 
-## Table of Contents
+## 1. Exit Codes
 
-1. [POSIX Process Exit Codes](#1-posix-process-exit-codes)
-2. [Gating Options & Thresholds](#2-gating-options--thresholds)
-3. [Native Git Pre-Commit Hook (`yamlr install --git-hook`)](#3-native-git-pre-commit-hook-yamlr-install---git-hook)
-4. [GitHub Actions Workflow](#4-github-actions-workflow)
-5. [GitLab CI Pipeline](#5-gitlab-ci-pipeline)
-6. [SARIF 2.1.0 & GitHub Code Scanning Integration](#6-sarif-210--github-code-scanning-integration)
-7. [Enterprise OpenTelemetry Export (`--otel`)](#7-enterprise-opentelemetry-export---otel)
-
----
-
-## 1. POSIX Process Exit Codes
-
-Yamlr's exit codes are deterministic, making it simple to write reliable CI scripts:
+Every native Yamlr command returns consistent POSIX exit codes:
 
 | Exit Code | Meaning | CI Behavior |
-|:---|:---|:---|
-| **`0`** | Clean / Succeeded | Pipeline passes. No violations found, or healing applied successfully. |
-| **`1`** | Violations Detected | Pipeline fails. Violations meet or exceed `--fail-on` threshold, or dry-run has pending repairs. |
-| **`2`** | CLI Usage Error | Pipeline fails. Invalid arguments, missing required paths, or unrecognized flags. |
-| **`124`**| System / I/O Fault | Pipeline fails. Permission denied, disk full, or corrupted input stream. |
+|:--|:--|:--|
+| **`0`** | Clean / Succeeded | No policy violations above `--fail-on` threshold (or `--exit-zero` enabled). |
+| **`1`** | Violations or Pending Diff | Violations meet/exceed `--fail-on`, `diff` / preview `heal` found changes, or entitlement missing. |
+| **`2`** | Syntax Error | Malformed YAML syntax detected when input fails to parse. |
+| **`3`** | Usage or Configuration Error | Invalid CLI flag, unknown option, invalid port/version, or bad `.yamlr.yaml`. |
+| **`4`** | System / I/O Fault | Unreadable target path, missing file, or filesystem write failure. |
 
 ---
 
-## 2. Gating Options & Thresholds
-
-### Control Minimum Failure Severity: `--fail-on`
-By default, `yamlr scan` exits with code `1` only on `error` and `critical` violations:
+## 2. Controlling Severity Thresholds (`--fail-on` & `--exit-zero`)
 
 ```bash
-# Block builds on critical and error violations (default)
+# Fail build on CRITICAL and ERROR violations (default)
 yamlr scan ./manifests --fail-on error
 
-# Strict mode: fail builds even on warnings (e.g. missing resource limits, soft deprecations)
+# Strict mode: also fail on WARNING findings (e.g. soft deprecations, missing limits)
 yamlr scan ./manifests --fail-on warning
 
-# Hyper-strict mode: fail on informational hygiene issues
+# Hyper-strict: fail on informational / note findings
 yamlr scan ./manifests --fail-on info
-```
 
-### Non-Blocking Telemetry Runs: `--exit-zero`
-To run Yamlr in informational mode (e.g., during initial repository onboarding without blocking PR merges):
-
-```bash
-yamlr scan ./manifests --exit-zero --output sarif > report.sarif
+# Advisory / onboarding mode: always exit 0 while producing SARIF
+yamlr scan ./manifests --exit-zero --sarif -f yamlr-results.sarif
 ```
 
 ---
 
-## 3. Native Git Pre-Commit Hook (`yamlr install --git-hook`)
+## 3. Git Pre-Commit Integration
 
-Yamlr can install a zero-dependency, native Git pre-commit hook directly into your local `.git/hooks/` directory:
-
+### Built-in Native Git Hook
 ```bash
 yamlr install --git-hook
 ```
 
-Output:
-```text
-[OK] Installed native Git pre-commit hook at '.git/hooks/pre-commit'.
-Staged Kubernetes YAML manifests will now be automatically healed before every commit.
-```
-
-### How the Native Hook Works:
-* Intercepts `git commit`.
-* Filters only staged `.yaml` and `.yml` files (`git diff --cached`).
-* Runs `yamlr heal --apply` on the staged files.
-* Automatically stages the healed files (`git add`).
-* Includes a cross-platform `.bat` companion for Windows developers.
-
-### Integration with `pre-commit` Framework
-If your team uses the Python-based `pre-commit` framework, add this to `.pre-commit-config.yaml`:
+### Python `pre-commit` Framework
+Add Yamlr to `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.6
+    rev: v0.1.7
     hooks:
+      # Safe read-only preview (fails commit if repairs needed)
+      - id: yamlr-heal
+      # Or apply repairs automatically:
+      # - id: yamlr-heal-apply
       - id: yamlr-scan
         args: ["--fail-on", "error"]
       - id: yamlr-fmt
@@ -91,12 +63,10 @@ repos:
 
 ---
 
-## 4. GitHub Actions Workflow
-
-Add this workflow file to `.github/workflows/yamlr-gate.yml`:
+## 4. GitHub Actions Workflow (SARIF + Code Scanning)
 
 ```yaml
-name: Kubernetes Configuration Resolution Gate
+name: Kubernetes Manifest Gate
 
 on:
   push:
@@ -106,42 +76,35 @@ on:
 
 jobs:
   yamlr-audit:
-    name: Audit & Verify K8s Manifests
+    name: Audit K8s Manifests
     runs-on: ubuntu-latest
     permissions:
-      security-events: write # Required for SARIF upload
+      security-events: write
       contents: read
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Yamlr Native Binary
-        run: |
-          curl -fsSL https://get.yamlr.dev/install.sh | bash
-          yamlr version
+      - name: Run Yamlr Scan (SARIF)
+        uses: yamlr/yamlr-action@v0.1.7
+        with:
+          path: ./manifests
+          k8s-version: "1.36"
+          fail-on: error
+          output: sarif
+          output-file: yamlr-results.sarif
 
-      - name: Audit Manifests (SARIF Export)
-        run: |
-          yamlr scan . \
-            --k8s-version 1.30 \
-            --fail-on error \
-            -o sarif \
-            -f yamlr-results.sarif
-
-      - name: Upload SARIF to GitHub Security Tab
+      - name: Upload SARIF to GitHub Code Scanning
         if: always()
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: yamlr-results.sarif
-          category: yamlr-k8s-resolution
+          category: yamlr-k8s
 ```
 
 ---
 
-## 5. GitLab CI Pipeline
-
-Add this job to `.gitlab-ci.yml`:
+## 5. GitLab CI / Generic Docker Pipeline
 
 ```yaml
 stages:
@@ -149,10 +112,11 @@ stages:
 
 yamlr-manifest-gate:
   stage: test
-  image: ghcr.io/yamlr-dev/yamlr:latest
+  image: ghcr.io/yamlr/yamlr:v0.1.7
   script:
     - yamlr doctor
-    - yamlr scan ./manifests --fail-on error --output text
+    - yamlr scan ./manifests --k8s-version 1.36 --fail-on error -o text
+    - yamlr scan ./manifests --k8s-version 1.36 -o sarif -f yamlr-results.sarif --exit-zero
   artifacts:
     reports:
       codequality: yamlr-results.sarif
@@ -161,27 +125,15 @@ yamlr-manifest-gate:
 
 ---
 
-## 6. SARIF 2.1.0 & GitHub Code Scanning Integration
+## 6. Metrics & OpenTelemetry Export
 
-Yamlr's native SARIF exporter (`yamlr scan -o sarif`) produces standard OASIS SARIF v2.1.0 documents.
-
-When uploaded to GitHub:
-1. Every violation appears directly in the **Security → Code scanning** tab.
-2. In Pull Requests, line-level annotations highlight the exact key causing the issue.
-3. Every finding provides the canonical Rule ID (e.g., `NET-001`, `SEC-001`), official CIS Benchmark citation, and the single-command fix (`yamlr heal <file> --apply`).
-
----
-
-## 7. Enterprise OpenTelemetry Export (`--otel`)
-
-For enterprise platform teams using centralized observability (Datadog, Grafana, Dynatrace), Yamlr can emit OpenTelemetry-compliant metrics directly during CI executions:
+Emit workspace health metrics in CI or for observability pipelines:
 
 ```bash
-yamlr scan ./manifests --otel --export-metrics
-```
+# JSON metrics summary for pipelines
+yamlr metrics ./manifests --json
 
-Metrics Emitted:
-* `yamlr.scans.total`: Total manifest files inspected.
-* `yamlr.heals.total`: Total auto-remediations applied.
-* `yamlr.outages.prevented`: Quantified outage-risk mitigation count.
-* `yamlr.duration_ms`: Execution duration in milliseconds.
+# Prometheus / OpenTelemetry exposition format
+yamlr scan ./manifests --otel
+yamlr idp-export ./manifests --format prometheus
+```

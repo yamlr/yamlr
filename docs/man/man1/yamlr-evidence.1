@@ -1,4 +1,4 @@
-.TH "YAMLR-EVIDENCE" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-EVIDENCE" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBExport Cryptographic Compliance Audit Evidence Bundle\fR
 .PP
 The \fByamlr evidence\fR command aggregates cryptographic manifest DNA fingerprints, Write-Ahead Log (WAL) remediation receipts, and engine environment states into a verifiable, auditor-ready evidence bundle archive.
@@ -44,7 +44,7 @@ The exported bundle (\fB.tar.gz\fR) contains:
 .IP "\(bu" 2
 \fB1\fR (\fBEXIT_VIOLATIONS\fR): Violations or integrity discrepancies encountered during bundle assembly.
 .IP "\(bu" 2
-\fB124\fR (\fBEXIT_SYSTEM_ERROR\fR): File I/O or archive creation failure.
+\fB4\fR (\fBEXIT_SYSTEM_ERROR\fR): Unreadable path or filesystem I/O failure.
 .SH "RELATED COMMANDS"
 .IP "\(bu" 2
 [\fByamlr dna\fR](yamlr_dna.md) — Generate structural DNA fingerprints of manifests.

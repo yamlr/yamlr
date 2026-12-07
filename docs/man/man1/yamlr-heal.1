@@ -1,4 +1,4 @@
-.TH "YAMLR-HEAL" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-HEAL" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBAutonomous Kubernetes Manifest Reconciler & Auto-Repair Engine\fR
 .PP
 The \fByamlr heal\fR command safely auto-remediates Kubernetes manifests, repairing schema violations, selector mismatches, deprecated API versions, and broken references while strictly preserving original comments, key ordering, and formatting layout.
@@ -18,7 +18,7 @@ yamlr heal ./k8s --apply
 yamlr heal ./manifests --apply --generate-stubs
 
 # Upgrade manifests to a target Kubernetes version
-yamlr heal ./manifests --apply -k 1.30
+yamlr heal ./manifests --apply -k 1.36
 
 # Output remediation summary count table
 yamlr heal ./k8s --summary
@@ -43,7 +43,7 @@ yamlr heal ./k8s --summary
 \fB--exit-zero\fR: Always exit with code \fB0\fR, even when changes are pending in dry-run mode.
 .SS "Schema & Workspace"
 .IP "\(bu" 2
-\fB-k, --k8s-version <VERSION>\fR: Target Kubernetes OpenAPI release version (e.g. \fB1.28\fR, \fB1.30\fR, \fB1.36\fR). Visible alias: \fB--kube-version\fR. Defaults to \fB1.36\fR.
+\fB-k, --k8s-version <VERSION>\fR: Target Kubernetes OpenAPI release version (e.g. \fB1.28\fR, \fB1.36\fR, \fB1.36\fR). Visible alias: \fB--kube-version\fR. Defaults to \fB1.36\fR.
 .IP "\(bu" 2
 \fB--workspace <DIR>\fR: Explicit workspace root directory for cross-resource identity indexing. Visible alias: \fB--workspace-dir\fR.
 .SS "Policy & Topology Synthesis"

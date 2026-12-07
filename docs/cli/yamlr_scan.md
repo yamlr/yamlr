@@ -15,7 +15,7 @@ yamlr scan .
 yamlr scan ./manifests/deployment.yaml
 
 # Validate against specific Kubernetes release schema
-yamlr scan ./k8s --k8s-version 1.30
+yamlr scan ./k8s --k8s-version 1.36
 
 # CI/CD Quality Gate: fail on errors
 yamlr scan ./deploy --fail-on error
@@ -30,7 +30,7 @@ yamlr scan ./manifests --sarif -f results.sarif
 * `[PATH]`: Manifest file or directory to scan (defaults to `.`).
 
 ### Schema & Versions
-* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI schema version (e.g. `1.28`, `1.30`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
+* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI schema version (e.g. `1.28`, `1.36`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
 * `--crd <PATH>`: Path to custom CRD definitions file or directory to extend schema validation.
 
 ### Output Formatting
@@ -60,9 +60,9 @@ yamlr scan ./manifests --sarif -f results.sarif
 
 * `0` (`EXIT_SUCCESS`): Manifests conform to schema and policy rules, or `--exit-zero` was passed.
 * `1` (`EXIT_VIOLATIONS`): Violations found meeting or exceeding the `--fail-on` threshold.
-* `2` (`EXIT_USAGE`): Invalid arguments or unknown option passed.
-* `4` (`EXIT_SYNTAX_ERROR`): Malformed YAML syntax or non-existent target path.
-* `124` (`EXIT_SYSTEM_ERROR`): I/O or filesystem error.
+* `2` (`EXIT_SYNTAX_ERROR`): Malformed YAML syntax detected.
+* `3` (`EXIT_CONFIG_ERROR`): Invalid CLI arguments or configuration.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Examples
 

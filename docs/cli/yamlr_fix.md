@@ -16,7 +16,7 @@ Equivalent to running `yamlr heal --apply` with conservative, deterministic defa
 *   **Atomic Invariant Rollback**: Verifies the mutated document before writing to disk; rolls back immediately if any syntax invariant is violated.
 
 ## Flags
-*   `-k, --k8s-version <VERSION>`: Target Kubernetes version (default: `1.30`).
+*   `-k, --k8s-version <VERSION>`: Target Kubernetes version (default: `1.36`).
 *   `--diff`: Display colorized inline word diff before applying mutations.
 *   `-h, --help`: Display help information for `fix`.
 

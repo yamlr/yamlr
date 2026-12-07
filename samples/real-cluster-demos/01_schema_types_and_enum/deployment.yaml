@@ -1,0 +1,36 @@
+# Demo 01 (Simple): Schema Types, Enum Casing & Topology Keys
+# Trap 1: replicas is quoted as string "2" instead of integer -> API server rejects
+# Trap 2: beta.kubernetes.io/os label was replaced by kubernetes.io/os (GA)
+# Trap 3: lowercase protocol 'tcp' violates K8s OpenAPI enum ('TCP' | 'UDP' | 'SCTP')
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-frontend
+  labels:
+    app: web-frontend
+spec:
+  replicas: "2"
+  selector:
+    matchLabels:
+      app: web-frontend
+  template:
+    metadata:
+      labels:
+        app: web-frontend
+    spec:
+      # Keep Pod scheduling comments intact while yamlr repairs keys
+      serviceAccount: frontend-sa
+      nodeSelector:
+        beta.kubernetes.io/os: linux
+      containers:
+        - name: web
+          image: registry.k8s.io/pause:3.10
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: tcp
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: frontend-sa

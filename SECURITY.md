@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported Versions
-We support version 0.1.6 (Active Development).
+We support version 0.1.7 (Active Development).
 
 ## Reporting a Vulnerability
 We take security seriously. If you find a vulnerability, please report it to us privately to ensure the safety of our users.

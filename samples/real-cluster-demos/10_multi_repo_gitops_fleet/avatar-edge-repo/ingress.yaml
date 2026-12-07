@@ -1,0 +1,14 @@
+# Repo 1 -> Cluster 'avatar': Deprecated Ingress API blocking cluster upgrade
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: fleet-avatar-edge
+spec:
+  rules:
+    - host: edge.avatar.local
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: avatar-svc
+              servicePort: 80

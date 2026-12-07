@@ -1,0 +1,23 @@
+# Demo 05 (CRITICAL — Silent 503 Outage Moat):
+# Notice: BOTH manifests are 100% valid YAML and OpenAPI schema.
+# kubectl apply SUCCEEDS without warning — yet the Service routes to 0 Pods!
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments-api
+  template:
+    metadata:
+      labels:
+        app: payments-api
+    spec:
+      containers:
+        - name: api
+          image: registry.k8s.io/pause:3.10
+          ports:
+            - name: http
+              containerPort: 8080

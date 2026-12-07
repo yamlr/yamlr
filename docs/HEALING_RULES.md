@@ -1,12 +1,12 @@
-# 🛡️ Yamlr Rule Catalog & Autonomous Healing Reference
+# Yamlr Rule Catalog & Remediation Reference
 
-**Version:** v0.1.6  
-**Engine:** Standalone Rust Core (`native_core`) with OpenAPI v3 Embedded Validation  
-**Core Directive:** Safe, zero-assumption, comment-preserving cross-resource auto-repair.
+**Version:** v0.1.7  
+**Engine:** Standalone Rust Core with Embedded OpenAPI v3 Validation  
+**Focus:** Safe, comment-preserving cross-resource auto-repair.
 
 ---
 
-## 📐 Rule Categories & Classification
+## Rule Categories & Classification
 
 Yamlr rules are categorized into 10 deterministic domains:
 
@@ -25,7 +25,7 @@ Yamlr rules are categorized into 10 deterministic domains:
 
 ---
 
-## 🌟 Tier 0: Core Production Healing Rules
+## Tier 0: Core Production Healing Rules
 
 ### 1. `TOPO-001`: Modernize Legacy NodeSelector Topology Labels
 - **Category:** Topology & Scheduling (`TOPO`)
@@ -143,7 +143,7 @@ Yamlr rules are categorized into 10 deterministic domains:
 - **Category:** Cross-Resource References (`REF`)
 - **Trigger:** Pod volume mount or `env[].valueFrom.configMapKeyRef.key` references a key that has a typo compared to the target ConfigMap `data:` keys in the workspace graph.
 - **Why:** Typoed config keys cause pods to fail startup with `CreateContainerConfigError`.
-- **Safety Gate:** Fuzzy matching requires similarity >= 0.85; skips optional references (`optional: true`) and template expressions (`{{ ... }}`).
+- **Safety Gate:** Requires a high-confidence name match against an existing ConfigMap in the workspace; skips optional references (`optional: true`) and template expressions (`{{ ... }}`).
 
 ---
 
@@ -151,7 +151,7 @@ Yamlr rules are categorized into 10 deterministic domains:
 - **Category:** Networking & Service Mesh (`NET`)
 - **Trigger:** Ingress backend port points to a named port with a minor typo compared to the Service port name in the workspace graph.
 - **Why:** Mismatched backend port names cause Ingress controllers to route traffic to dead blackholes (503 Service Unavailable).
-- **Safety Gate:** Strictly ZERO numeric port rewrites. Typo alignment applies only to named ports with similarity >= 0.75.
+- **Safety Gate:** Strictly ZERO numeric port rewrites. Aligns named ports only when a clear workspace match exists without ambiguity.
 
 ---
 

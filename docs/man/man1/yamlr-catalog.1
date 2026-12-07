@@ -1,4 +1,4 @@
-.TH "YAMLR-CATALOG" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-CATALOG" "1" "December 2026" "Yamlr Manual" "User Commands"
 Yamlr validates your manifests against official Kubernetes JSON schemas. These schemas are distilled for performance and cached locally in \fB~/.Yamlr/catalogs\fR.
 .PP
 The \fByamlr catalog\fR command allows you to manage this local cache.
@@ -32,5 +32,5 @@ yamlr catalog list
 .SH "LAZY FETCHING"
 As of Yamlr v1.0, you rarely need to run \fByamlr catalog update\fR manually.
 .PP
-If you run \fByamlr migrate --to 1.36\fR or \fByamlr scan -k 1.38\fR, Yamlr loads embedded schemas or fetches newer baseline overrides cleanly.
+If you run \fByamlr migrate --to 1.36\fR or \fByamlr scan -k 1.38\fR, Yamlr loads embedded schemas or fetches newer baseline overrides automatically.
 .PP

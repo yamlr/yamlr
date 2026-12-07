@@ -1,4 +1,4 @@
-.TH "YAMLR-ROLLBACK" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-ROLLBACK" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBRestore Manifests via Atomic WAL Remediation Journal\fR
 .PP
 The \fByamlr rollback\fR command restores Kubernetes manifests to their exact pre-remediation state using the Write-Ahead Log (WAL) forensic journal.
@@ -38,11 +38,11 @@ yamlr rollback --journal /path/to/journal.jsonl --list
 .IP "\(bu" 2
 \fB0\fR (\fBEXIT_SUCCESS\fR): Transaction listed or manifest successfully restored.
 .IP "\(bu" 2
-\fB2\fR (\fBEXIT_USAGE\fR): Invalid arguments passed.
+\fB2\fR (\fBEXIT_SYNTAX_ERROR\fR): Malformed YAML syntax detected.
 .IP "\(bu" 2
 \fB3\fR (\fBEXIT_CONFIG_ERROR\fR): Specified transaction ID not found in journal.
 .IP "\(bu" 2
-\fB124\fR (\fBEXIT_SYSTEM_ERROR\fR): Journal unreadable or filesystem write error.
+\fB4\fR (\fBEXIT_SYSTEM_ERROR\fR): Unreadable path or filesystem I/O failure.
 .SH "RELATED COMMANDS"
 .IP "\(bu" 2
 [\fByamlr restore\fR](yamlr_restore.md) — Alias for rollback.

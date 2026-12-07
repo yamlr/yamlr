@@ -1,4 +1,4 @@
-.TH "YAMLR-DOCTOR" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-DOCTOR" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBEnvironment Health & Diagnostics\fR
 .PP
 The \fBdoctor\fR command runs a suite of diagnostic checks to ensure the Yamlr Engine, native PyO3 core, cluster toolchain (\fBkubectl\fR), and local Kubernetes schema caches are healthy and functioning correctly.
@@ -15,7 +15,7 @@ yamlr doctor [OPTIONS]
   \fB--fix\fR: Automatically repair local environment drift (e.g., initialize local schema cache).
 .SS "Targeting & Environment"
 .IP "\(bu" 2
-  \fB--k8s-version <VERSION>\fR: Target Kubernetes schema version to diagnose (e.g., \fB1.30\fR, \fB1.31\fR).
+  \fB--k8s-version <VERSION>\fR: Target Kubernetes schema version to diagnose (e.g., \fB1.36\fR, \fB1.31\fR).
 .IP "\(bu" 2
   \fB--crd <PATH>\fR: Path to CustomResourceDefinition manifests to validate against the engine parser.
 .SH "VERIFICATION CHECKLIST"

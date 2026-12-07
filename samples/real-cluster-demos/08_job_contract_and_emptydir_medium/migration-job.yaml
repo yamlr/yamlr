@@ -1,0 +1,20 @@
+# Demo 08 (Operational): Job restartPolicy & emptyDir.medium Casing
+# Trap 1: Job sets restartPolicy: Always (API server rejects; Jobs require Never/OnFailure)
+# Trap 2: emptyDir.medium: memory (lowercase; kubelet expects canonical 'Memory')
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-schema-seed
+  # Run one-shot migration using in-memory tmpfs scratch volume
+spec:
+  template:
+    spec:
+      restartPolicy: Always
+      volumes:
+        - name: tmpfs-scratch
+          emptyDir:
+            medium: memory
+      containers:
+        - name: seed
+          image: registry.k8s.io/pause:3.10
+          command: ["/pause"]

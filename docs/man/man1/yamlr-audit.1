@@ -1,4 +1,4 @@
-.TH "YAMLR-AUDIT" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-AUDIT" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBForensic Compliance, CIS Benchmark & Security Audit\fR
 .PP
 The \fByamlr audit\fR command conducts deep forensic compliance audits on Kubernetes manifests. It audits workloads against the Center for Internet Security (CIS) Kubernetes benchmarks, an embedded deprecation database, and high-entropy secret leakage detectors.
@@ -43,9 +43,9 @@ The audit engine inspects:
 .IP "\(bu" 2
 \fB1\fR (\fBEXIT_VIOLATIONS\fR): One or more audit violations or security findings were identified.
 .IP "\(bu" 2
-\fB2\fR (\fBEXIT_USAGE\fR): Invalid arguments or unsupported output format.
+\fB2\fR (\fBEXIT_SYNTAX_ERROR\fR): Malformed YAML syntax detected.
 .IP "\(bu" 2
-\fB124\fR (\fBEXIT_SYSTEM_ERROR\fR): Target unreadable or I/O failure.
+\fB4\fR (\fBEXIT_SYSTEM_ERROR\fR): Unreadable path or filesystem I/O failure.
 .SH "RELATED COMMANDS"
 .IP "\(bu" 2
 [\fByamlr catalog\fR](yamlr_catalog.md) — Browse the built-in forensic security and deprecation rule catalog.

@@ -3,18 +3,23 @@
 > Linters report warnings. Yamlr deterministically repairs them before they ship.
 
 [![CI Matrix](https://github.com/yamlr/yamlr/actions/workflows/release-binaries.yml/badge.svg)](https://github.com/yamlr/yamlr/actions)
-[![Release](https://img.shields.io/badge/release-v0.1.6-blue?style=flat-square)](https://github.com/yamlr/yamlr/releases/tag/v0.1.6)
-[![Tests](https://img.shields.io/badge/tests-844%20passed-brightgreen?style=flat-square)](https://github.com/yamlr/yamlr)
-[![Traps](https://img.shields.io/badge/traps%20cataloged-79%20handled-purple?style=flat-square)](docs/HEALING_RULES.md)
+[![Release](https://img.shields.io/badge/release-v0.1.7-blue?style=flat-square)](https://github.com/yamlr/yamlr/releases/tag/v0.1.7)
+[![Tests](https://img.shields.io/badge/tests-918%20Rust%20%2B%20282%20Python-brightgreen?style=flat-square)](https://github.com/yamlr/yamlr)
+[![Rules](https://img.shields.io/badge/catalog-43%20deprecations%20%2B%2061%20detectors-purple?style=flat-square)](docs/HEALING_RULES.md)
 [![VS Code](https://img.shields.io/badge/VS%20Code-yamlr--k8s-blue?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=yamlr.yamlr-k8s)
 [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-blue)](https://get.yamlr.dev)
 [![License](https://img.shields.io/badge/license-Proprietary%20Commercial-blue.svg)](LICENSE)
 
-Yamlr resolves schema deviations, cross-resource topology breaks, and breaking API deprecations before manifests reach the cluster. Built on a native Rust Concrete Syntax Tree (CST) engine, Yamlr validates configurations offline against official Kubernetes OpenAPI schemas (`v1.21` through `v1.37`), preserves 100% of human comments and formatting, and delivers deterministic, idempotent auto-repairs in under 35ms.
+Yamlr resolves schema deviations, cross-resource topology breaks, and breaking API deprecations before manifests reach the cluster. Built on a native Rust Concrete Syntax Tree (CST) engine, Yamlr validates configurations offline against official Kubernetes OpenAPI schemas (`v1.21` through `v1.37`), preserves human comments and formatting across supported YAML forms, and delivers deterministic, idempotent auto-repairs.
 
 ---
 
 ## Quick Install
+
+### PyPI (macOS, Linux & Windows)
+```bash
+pip install yamlr
+```
 
 ### Homebrew (macOS & Linux)
 ```bash
@@ -40,11 +45,11 @@ code --install-extension yamlr.yamlr-k8s
 
 ### Container Image (GHCR)
 ```bash
-docker run --rm -v $(pwd):/work ghcr.io/yamlr/yamlr:v0.1.6 scan /work
+docker run --rm -v $(pwd):/work ghcr.io/yamlr/yamlr:v0.1.7 scan /work
 ```
 
 ### Pre-Built Binaries
-Multi-platform static binaries with SHA-256 checksums are published on [GitHub Releases](https://github.com/yamlr/yamlr/releases/tag/v0.1.6):
+Multi-platform static binaries with SHA-256 checksums are published on [GitHub Releases](https://github.com/yamlr/yamlr/releases/tag/v0.1.7):
 * **Linux:** `x86_64` (glibc / musl), `aarch64` (ARM64)
 * **macOS:** Apple Silicon (`aarch64`), Intel (`x86_64`)
 * **Windows:** `x86_64` (`yamlr.exe`)
@@ -76,6 +81,22 @@ yamlr heal ./k8s --apply
 yamlr fmt -w ./k8s
 ```
 
+### 5. Workspace Health Telemetry, Custom Policies & Provenance
+```bash
+# Real workspace health score, cross-resource topology edges & auto-fix readiness
+yamlr metrics ./k8s --json       # Aliases: stats, pulse, roi, impact
+
+# Persist ValidatingAdmissionPolicy CEL or Rego rules in .yamlr/policies/ for offline scan
+yamlr vap --ingest policy.yaml
+yamlr rules
+
+# Export offline canonical SHA-256 In-Toto SLSA v0.2 provenance & audit evidence
+yamlr evidence ./k8s --json
+
+# Validate/mutate HTTP admission requests in-cluster behind a TLS proxy
+yamlr webhook --port 8443 --dry-run
+```
+
 ---
 
 ## 🛡️ Upstream Production Evidence
@@ -92,9 +113,9 @@ Yamlr's Concrete Syntax Tree (CST) engine is battle-tested against real-world pr
 
 ---
 
-## The 79 Production Traps Handled by Yamlr
+## Core Production Domains Handled by Yamlr
 
-Yamlr isolates and automatically repairs **79 structural, semantic, and cross-resource production traps** across 130 forensic rules:
+Yamlr ships **43 API deprecation rules and 61 static detectors** backed by **56 forensic rule IDs**:
 
 * **Cross-Resource Topology Traps (Traps 10, 11, 42, 47, 55, 68):** Mismatched Service `spec.selector` vs. Deployment pod template labels, Service `targetPort` name vs. container `containerPort` discrepancies, orphaned ConfigMap/Secret mounts, and headless Service `clusterIP` invariants.
 * **API Version Deprecations & Semantic Shifts (Traps 52, 54, 76, 77):** Safe migration of retired Kubernetes APIs (`policy/v1beta1`, `networking.k8s.io/v1beta1`) with semantic guards (e.g. blocking PDB `policy/v1` upgrades when an empty selector would unintentionally match all pods in the namespace).
@@ -115,7 +136,7 @@ Enforce clean, self-healed manifests before every Git commit:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.6
+    rev: v0.1.7
     hooks:
       # Safe read-only preview (fails commit and displays diff if repairs needed)
       - id: yamlr-heal
@@ -138,7 +159,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify Manifests with Yamlr
-        uses: yamlr/yamlr-action@v0.1.6
+        uses: yamlr/yamlr-action@v0.1.7
         with:
           path: ./manifests
           k8s-version: '1.36'
@@ -176,11 +197,11 @@ Yamlr includes a native Model Context Protocol server. AI coding assistants (Cur
 
 | Metric | Benchmark Guarantee | Verification Status |
 |:---|:---|:---|
-| **Automated Test Suite** | **844 Automated Tests Passing** (773 Unit + 71 Integration/E2E) | ✅ Passing |
-| **Cataloged Production Traps** | **79 Structural, Semantic & Lifecycle Traps** | ✅ Codified |
-| **Forensic Healing Rules** | **130 Unique Rule Codes** | ✅ Active |
-| **Single-Manifest Resolution Latency** | **<35ms** (34.6ms average across CNCF golden test corpus) | ✅ Benchmarked |
-| **Comment & Layout Retention** | **100% Byte-for-Byte Preservation** via Token CST parser | ✅ Invariant Gate |
+| **Automated Test Suite** | **918 Rust (844 unit + 74 integration) + 282 Python Tests** | ✅ Passing |
+| **Cataloged Rules & Detectors** | **43 API Deprecations + 61 Detectors (56 Catalog Rule IDs)** | ✅ Verified (`yamlr catalog --json`) |
+| **Upstream Golden Corpus** | **4/4 Production Ecosystems (`7.79 MB`, `95` docs, `115/115` comments)** | ✅ Verified ([Report](docs/GOLDEN_CORPUS_REPORT.md)) |
+| **Performance Benchmarks** | **Native Rust Engine** (no fixed latency guarantee; see [Benchmark Status](docs/benchmarks/BENCHMARK_REPORT.md)) | ⚠️ Unclaimed per policy |
+| **Comment & Layout Retention** | **Byte-for-Byte CST Preservation** on supported YAML forms | ✅ Invariant Gate |
 | **Idempotency Guarantee** | **Mathematical Idempotency:** $h(h(x)) == h(x)$ | ✅ Invariant Gate |
 
 ---
@@ -197,8 +218,8 @@ Yamlr is designed, architected, and maintained by:
 ## 🏢 Enterprise Support & Governance
 
 Yamlr is proprietary commercial software developed and owned by **Yamlr Inc**.
-* **Free Community Tier:** Unlimited local offline scanning, formatting, and single-file auto-healing.
-* **Enterprise Licensing:** GitOps fleet auto-remediation, custom organizational rule authoring, and air-gapped CI/CD governance.
+* **Free Community Tier:** Unlimited local offline scanning, formatting, single-file auto-healing, and single-repository CI/SARIF workflows (including commercial teams).
+* **Team & Enterprise Licensing:** Multi-repo `fleet` orchestration, GitOps remediation bots, custom organizational rule authoring, and air-gapped CI/CD governance.
 
 For commercial inquiries, licensing, and enterprise design partnerships:
 * **Website:** [https://yamlr.dev](https://yamlr.dev)
@@ -211,7 +232,6 @@ For commercial inquiries, licensing, and enterprise design partnerships:
 
 * [CLI Reference Guide](docs/CLI_REFERENCE.md)
 * [Configuration Specification](docs/reference/CONFIGURATION.md)
-* [Architecture Model & Connective Tissue](docs/ARCHITECTURE_MODEL.md)
 * [Healing Rules Catalog](docs/HEALING_RULES.md)
 * [Release Playbook](docs/RELEASE_PLAYBOOK.md)
 * [Contributing Guide](CONTRIBUTING.md)

@@ -39,7 +39,7 @@ The exported bundle (`.tar.gz`) contains:
 
 * `0` (`EXIT_SUCCESS`): Evidence bundle generated and exported successfully.
 * `1` (`EXIT_VIOLATIONS`): Violations or integrity discrepancies encountered during bundle assembly.
-* `124` (`EXIT_SYSTEM_ERROR`): File I/O or archive creation failure.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Related Commands
 

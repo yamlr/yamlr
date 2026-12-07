@@ -1,4 +1,4 @@
-.TH "YAMLR" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBKubernetes Configuration Safety Engine\fR
 .PP
 Yamlr is a deterministic Kubernetes configuration resolution plane built in native Rust with embedded OpenAPI schemas and offline execution.
@@ -332,7 +332,7 @@ Interactive by default.
 | `-a, --apply` | Atomically commit healed changes to disk with WAL snapshot | ✅ Free |
 | `-d, --dry-run` | Preview changes without modifying files on disk | ✅ Free |
 | `--diff` | Display unified color diff of proposed changes | ✅ Free |
-| `-k, --k8s-version <V>` | Target Kubernetes version for API upgrades (e.g. `1.30`) | ✅ Free |
+| `-k, --k8s-version <V>` | Target Kubernetes version for API upgrades (e.g. `1.36`) | ✅ Free |
 | `--workspace <DIR>` | Explicit workspace root directory for resource indexing | ✅ Free |
 | `--generate-stubs` | Synthesize placeholder definitions for missing refs | ✅ Free |
 | `--ingest-opa <PATH>` | Ingest external OPA constraint report for auto-healing | ✅ Free |
@@ -485,7 +485,7 @@ yamlr heal yamlr-demo/ --diff
 
 ---
 
-# 📊 Project Health & ROI
+# 📊 Project Health & Telemetry
 
 Yamlr inspects workspace manifests locally and reports real schema/integrity counts, topology edges, and auto-fix readiness.
 
@@ -510,9 +510,9 @@ No telemetry leaves your machine.
 
 ---
 
-# 📈 Executive ROI & Safety Dashboards
+# 📊 Workspace Health & Telemetry
 
-Yamlr provides real workspace telemetry derived from schema checks, deprecated APIs, cross-resource topology edges, and dry-run auto-repair readiness.
+Yamlr provides real workspace telemetry derived directly from schema validation, API deprecation checks, cross-resource topology edges, and dry-run remediation analysis.
 
 .RE
 .fi
@@ -522,7 +522,7 @@ yamlr metrics . --json # Machine-readable JSON telemetry report
 .PP
 yamlr stats .          # Alias for yamlr metrics
 .PP
-yamlr pulse .          # Fleet health telemetry banner & topology risk
+yamlr pulse .          # Fleet health telemetry banner + topology risk
 .PP
 yamlr roi .            # Resource footprint, blast radius, and readiness summary
 .PP
@@ -533,20 +533,16 @@ yamlr roi .            # Resource footprint, blast radius, and readiness summary
 
 # Diagnostic & Support
 
-### `yamlr diagnose`
-Deep-dive analysis with elevated verbosity for environment-specific debugging.
+### `yamlr diagnose` / `yamlr doctor`
+Deep-dive engine diagnostic checking embedded OpenAPI schemas, `.yamlr.yaml` config, and loaded `.yamlr/policies/`.
 .RE
 .fi
+yamlr doctor --verbose
+.PP
 yamlr diagnose .
-.PP
-yamlr diagnose . --output json  # Machine-readable debug output
-.PP
-yamlr diagnose . --bundle       # [PRO] Export anonymized founder-ready support zip
 .PP
 .nf
 .RS
-
-The `--bundle` command creates a `yamlr-bundle-<timestamp>.zip` containing anonymized telemetry, configuration summaries, and environment data to help with strategic review.
 
 ---
 

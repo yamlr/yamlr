@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-06
+
+### Added & Fixed
+- **Preview vs. Apply Semantics & Windows ANSI Terminal Support (`heal_writer.rs`, `heal_cmd.rs`, `heal_reporting.rs`, `diff_viewer.rs`, `migrate_cmd.rs`)**:
+  - Updated dry-run / `--diff` preview output to emit `[PREVIEW] ... (no files modified)`, `+ Proposed fix [...]` with imperative action verbs, and `Manifests With Proposed Fixes: <N> (preview only; no files modified)` while keeping `--apply` output as `[HEAL]`, `+ Remediation [...]`, and `[APPLIED]`.
+  - Enabled Win32 Virtual Terminal processing (`ENABLE_VIRTUAL_TERMINAL_PROCESSING`) at startup and gated ANSI inline word-diffs cleanly behind terminal detection (`NO_COLOR`, `TERM=dumb`, `FORCE_COLOR`).
+  - Wired per-violation line reporting into default text `yamlr scan` output and aligned `migrate_cmd.rs` default Kubernetes fallback to `v1.36`.
+- **Kubernetes v1.36 Deprecation & Security Detectors (`volume_contract_healer.rs`, `service_network_contract_healer.rs`, `scan_manifest.rs`, `audit_engine.rs`)**:
+  - Added non-mutating `SEC-024` (`gitRepo` volume removal / CVE risk) and `NET-022` (`Service.spec.externalIPs` CVE-2020-8554 risk) detectors across `scan`, `audit`, `heal` advisories, and `forensic_catalog.json` (`61` catalog entries / `56` unique rule IDs).
+- **Real-Cluster Verification Suite (`samples/real-cluster-demos/`)**:
+  - Added 10 commented manifest scenarios verified end-to-end against live Kubernetes (`kind` v1.34.3) covering schema types, removed APIs, silent Service selector/port blackholes, Pod Security Admission (`restricted`), fatal millibytes units, `SEC-024`/`NET-022`, and multi-repo GitOps workflows.
+
 ## [0.1.6] - 2026-12-03
 
 ### Added & Hardened

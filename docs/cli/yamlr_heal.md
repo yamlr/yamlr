@@ -18,7 +18,7 @@ yamlr heal ./k8s --apply
 yamlr heal ./manifests --apply --generate-stubs
 
 # Upgrade manifests to a target Kubernetes version
-yamlr heal ./manifests --apply -k 1.30
+yamlr heal ./manifests --apply -k 1.36
 
 # Output remediation summary count table
 yamlr heal ./k8s --summary
@@ -38,7 +38,7 @@ yamlr heal ./k8s --summary
 * `--exit-zero`: Always exit with code `0`, even when changes are pending in dry-run mode.
 
 ### Schema & Workspace
-* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI release version (e.g. `1.28`, `1.30`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
+* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI release version (e.g. `1.28`, `1.36`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
 * `--workspace <DIR>`: Explicit workspace root directory for cross-resource identity indexing. Visible alias: `--workspace-dir`.
 
 ### Policy & Topology Synthesis

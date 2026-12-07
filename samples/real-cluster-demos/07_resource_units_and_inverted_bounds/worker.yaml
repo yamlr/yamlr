@@ -1,0 +1,29 @@
+# Demo 07 (Reliability — Fatal Millibytes Unit Trap):
+# Trap: memory limit written as '512m' means 0.512 BYTES (millibytes!) not 512Mi!
+# Because 64Mi > 512m, Kubernetes API server rejects the Deployment on admission.
+# Yamlr auto-heals '512m' -> '512Mi' while preserving workload comments.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-ingestor
+  # Ensure strict QoS guarantees on high-throughput worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telemetry-ingestor
+  template:
+    metadata:
+      labels:
+        app: telemetry-ingestor
+    spec:
+      containers:
+        - name: ingestor
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512m

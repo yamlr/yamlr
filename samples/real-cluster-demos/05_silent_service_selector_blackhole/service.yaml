@@ -1,0 +1,14 @@
+# Trap: Service selector has a 1-char typo ('paymnts-api' vs 'payments-api')
+# and wrong targetPort name ('htp'). Kube-apiserver accepts it -> Endpoints = <none>!
+# Yamlr correlates Pod labels & port names across files and heals both links safely.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-svc
+spec:
+  selector:
+    app: paymnts-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: htp

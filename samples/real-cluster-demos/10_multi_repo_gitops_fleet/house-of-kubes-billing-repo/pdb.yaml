@@ -1,0 +1,10 @@
+# Repo 3 -> Cluster 'house-of-kubes': Removed policy/v1beta1 PDB
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: billing-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: billing

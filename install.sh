@@ -8,7 +8,7 @@ set -e
 REPO="yamlr/releases"
 INSTALL_DIR="${YAMLR_INSTALL_DIR:-/usr/local/bin}"
 USER_INSTALL_DIR="${HOME}/.local/bin"
-VERSION="${YAMLR_VERSION:-v0.1.6}"
+VERSION="${YAMLR_VERSION:-v0.1.7}"
 
 if [ "${YAMLR_NO_VERIFY:-0}" = "1" ]; then
     echo "[ERROR] Unverified installation is not supported."

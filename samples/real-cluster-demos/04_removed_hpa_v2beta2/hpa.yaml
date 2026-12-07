@@ -1,0 +1,21 @@
+# Demo 04 (Cluster Upgrade): Removed autoscaling/v2beta2 HPA
+# Problem: K8s >= v1.26 rejects autoscaling/v2beta2 completely.
+# Yamlr migrates apiVersion -> autoscaling/v2 and restructures metrics[].resource
+# from targetAverageUtilization to target.type: Utilization / averageUtilization.
+apiVersion: autoscaling/v2beta2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billing-worker-hpa
+  # Scale worker pool safely on CPU saturation
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billing-worker
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        targetAverageUtilization: 75

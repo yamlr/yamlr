@@ -12,13 +12,13 @@ Unlike full healing, `migrate` enforces a strict **zero-side-effect mandate**: i
 
 ```bash
 # Preview proposed API migrations in colored unified diff (default safe preview)
-yamlr migrate ./k8s --to 1.30 --diff
+yamlr migrate ./k8s --to 1.36 --diff
 
 # Apply migrations in-place across manifests
-yamlr migrate ./k8s --to 1.30 --apply
+yamlr migrate ./k8s --to 1.36 --apply
 
 # Apply migrations in CI without generating .bak backup files
-yamlr migrate ./k8s --to 1.30 --apply --no-backup
+yamlr migrate ./k8s --to 1.36 --apply --no-backup
 
 # Process multi-document streams and preserve document boundaries (---)
 yamlr migrate ./manifests/bundle.yaml --to 1.32 --diff
@@ -31,7 +31,7 @@ yamlr migrate ./manifests/bundle.yaml --to 1.32 --diff
 | Flag | Short | Description |
 |:---|:---:|:---|
 | `[PATH]` | | Manifest file or directory tree to migrate (defaults to `.`). |
-| `--to <VERSION>` | | Target Kubernetes version for modern APIs (e.g. `1.30`, `1.35`). |
+| `--to <VERSION>` | | Target Kubernetes version for modern APIs (e.g. `1.36`, `1.35`). |
 | `--k8s-version <V>` | | Alias for `--to`. |
 | `--apply` | `-a` | Apply migrations in-place to disk with pre-write safety verification. |
 | `--diff` | `-d` | Display colored unified diff showing exact proposed line changes. |

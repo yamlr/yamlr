@@ -25,7 +25,7 @@ yamlr check ./k8s -q --fail-on error
 * `[PATH]`: Manifest file or directory to check (defaults to `.`).
 
 ### Schema & Severity Gates
-* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI schema version (e.g. `1.28`, `1.30`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
+* `-k, --k8s-version <VERSION>`: Target Kubernetes OpenAPI schema version (e.g. `1.28`, `1.36`, `1.36`). Visible alias: `--kube-version`. Defaults to `1.36`.
 * `--fail-on <SEVERITY>`: Minimum violation severity that triggers a failure exit code (`1`). Allowed values: `error` (or `high`), `warning` (or `medium`), `note` (or `low`, `info`, `any`), or `none`. Defaults to `error`.
 * `-q, --quiet`: Suppress informational headers, ASCII banners, and progress metrics. Emits only errors.
 
@@ -33,9 +33,9 @@ yamlr check ./k8s -q --fail-on error
 
 * `0` (`EXIT_SUCCESS`): All manifests strictly conform to Kubernetes OpenAPI schemas and safety rules.
 * `1` (`EXIT_VIOLATIONS`): Manifest violations detected meeting or exceeding the `--fail-on` threshold.
-* `2` (`EXIT_USAGE`): Unsupported `--fail-on` value or invalid Kubernetes version.
-* `4` (`EXIT_SYNTAX_ERROR`): Specified file or directory does not exist.
-* `124` (`EXIT_SYSTEM_ERROR`): Schema bundle validation or manifest processing error.
+* `2` (`EXIT_SYNTAX_ERROR`): Malformed YAML syntax detected.
+* `3` (`EXIT_CONFIG_ERROR`): Invalid CLI arguments or configuration.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Examples
 

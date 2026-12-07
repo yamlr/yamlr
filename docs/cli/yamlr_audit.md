@@ -40,8 +40,8 @@ The audit engine inspects:
 
 * `0` (`EXIT_SUCCESS`): Zero compliance findings or policy violations detected.
 * `1` (`EXIT_VIOLATIONS`): One or more audit violations or security findings were identified.
-* `2` (`EXIT_USAGE`): Invalid arguments or unsupported output format.
-* `124` (`EXIT_SYSTEM_ERROR`): Target unreadable or I/O failure.
+* `2` (`EXIT_SYNTAX_ERROR`): Malformed YAML syntax detected.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Related Commands
 

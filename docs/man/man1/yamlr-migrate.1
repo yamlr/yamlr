@@ -1,4 +1,4 @@
-.TH "YAMLR-MIGRATE" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-MIGRATE" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBStandalone Kubernetes API Migration Engine\fR
 .PP
 The \fBmigrate\fR command performs safe, surgical modernization of deprecated and retired Kubernetes API versions (such as \fBextensions/v1beta1\fR, \fBnetworking.k8s.io/v1beta1\fR, \fBpolicy/v1beta1\fR, \fBautoscaling/v2beta1\fR, \fBbatch/v1beta1\fR) across single files or large repository directory trees.
@@ -11,13 +11,13 @@ Unlike full healing, \fBmigrate\fR enforces a strict \fBzero-side-effect mandate
 .nf
 .RS
 # Preview proposed API migrations in colored unified diff (default safe preview)
-yamlr migrate ./k8s --to 1.30 --diff
+yamlr migrate ./k8s --to 1.36 --diff
 
 # Apply migrations in-place across manifests
-yamlr migrate ./k8s --to 1.30 --apply
+yamlr migrate ./k8s --to 1.36 --apply
 
 # Apply migrations in CI without generating .bak backup files
-yamlr migrate ./k8s --to 1.30 --apply --no-backup
+yamlr migrate ./k8s --to 1.36 --apply --no-backup
 
 # Process multi-document streams and preserve document boundaries (---)
 yamlr migrate ./manifests/bundle.yaml --to 1.32 --diff
@@ -32,7 +32,7 @@ yamlr migrate ./manifests/bundle.yaml --to 1.32 --diff
 .PP
 | \fB[PATH]\fR | | Manifest file or directory tree to migrate (defaults to \fB.\fR). |
 .PP
-| \fB--to <VERSION>\fR | | Target Kubernetes version for modern APIs (e.g. \fB1.30\fR, \fB1.35\fR). |
+| \fB--to <VERSION>\fR | | Target Kubernetes version for modern APIs (e.g. \fB1.36\fR, \fB1.35\fR). |
 .PP
 | \fB--k8s-version <V>\fR | | Alias for \fB--to\fR. |
 .PP

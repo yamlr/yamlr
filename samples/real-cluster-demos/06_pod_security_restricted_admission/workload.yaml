@@ -1,0 +1,24 @@
+# Demo 06 (CRITICAL — Pod Security Admission 'restricted' Rejection):
+# Problem: Namespace enforces PodSecurity 'restricted:latest'.
+# This Pod fails admission immediately (privileged escalation, root user, missing seccomp).
+# With yamlr.dev/harden: "true", yamlr injects CIS & PSA-restricted security controls safely.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vault-proxy
+  annotations:
+    yamlr.dev/harden: "true"
+spec:
+  containers:
+    - name: proxy
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+      securityContext:
+        allowPrivilegeEscalation: true
+        readOnlyRootFilesystem: true

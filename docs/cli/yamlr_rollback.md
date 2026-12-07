@@ -36,9 +36,9 @@ yamlr rollback --journal /path/to/journal.jsonl --list
 ## Exit Codes
 
 * `0` (`EXIT_SUCCESS`): Transaction listed or manifest successfully restored.
-* `2` (`EXIT_USAGE`): Invalid arguments passed.
+* `2` (`EXIT_SYNTAX_ERROR`): Malformed YAML syntax detected.
 * `3` (`EXIT_CONFIG_ERROR`): Specified transaction ID not found in journal.
-* `124` (`EXIT_SYSTEM_ERROR`): Journal unreadable or filesystem write error.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Related Commands
 

@@ -1,176 +1,180 @@
-# Getting Started
+# Getting Started with Yamlr
 
-Yamlr is the **Kubernetes Configuration Resolution Plane**. It audits, validates, and autonomously heals Kubernetes manifests, Helm charts, and Kustomize overlays before they reach your cluster or GitOps repository.
-
-Yamlr executes **100% locally and offline**. Zero cluster credentials required, zero telemetry phoning home by default, and zero manifest data egressing your environment.
+Yamlr audits, formats, and repairs Kubernetes YAML manifests locally before they reach your cluster or GitOps pipeline. Unlike linters that only report warnings, Yamlr preserves comments and formatting while fixing schema errors, deprecated APIs, and cross-resource mismatches.
 
 ---
 
 ## Table of Contents
 
 1. [Installation](#1-installation)
-2. [Quick Verification](#2-quick-verification)
+2. [Initialize Your Workspace (`yamlr init`)](#2-initialize-your-workspace-yamlr-init)
 3. [Your First Manifest Audit (`yamlr scan`)](#3-your-first-manifest-audit-yamlr-scan)
-4. [Previewing Fixes Without Risk (`yamlr diff`)](#4-previewing-fixes-without-risk-yamlr-diff)
-5. [Autonomous Remediation (`yamlr heal`)](#5-autonomous-remediation-yamlr-heal)
-6. [Interactive Onboarding (`yamlr welcome` & `yamlr demo`)](#6-interactive-onboarding-yamlr-welcome--yamlr-demo)
-7. [Next Steps](#7-next-steps)
+4. [Previewing Auto-Repairs Safely (`yamlr diff` / `yamlr heal`)](#4-previewing-auto-repairs-safely-yamlr-diff--yamlr-heal)
+5. [Applying Repairs & Atomic Rollback](#5-applying-repairs--atomic-rollback)
+6. [Using the Python SDK](#6-using-the-python-sdk)
 
 ---
 
 ## 1. Installation
 
-Yamlr is distributed as a standalone native binary compiled in Rust with zero runtime dependencies.
+Choose any installation channel below. All distributions run offline against embedded Kubernetes schemas.
 
-### Standalone Binary (Linux / macOS)
+### PyPI (macOS, Linux & Windows)
 ```bash
-# Download and install the latest release directly to /usr/local/bin
-curl -fsSL https://get.yamlr.dev/install.sh | bash
+pip install yamlr
 ```
 
-### Windows (PowerShell)
-```powershell
-# Install standalone native binary
-irm https://get.yamlr.dev/install.ps1 | iex
-```
-
-### Homebrew (macOS / Linux)
+### Homebrew (macOS & Linux)
 ```bash
 brew install yamlr/tap/yamlr
 ```
 
-### Python Environments (The Ruff Model)
-If your engineering organization manages developer tooling through Python virtual environments:
+### Direct Install Script (macOS & Linux)
 ```bash
-pip install yamlr
-# or isolated via pipx:
-pipx install yamlr
+curl -fsSL https://get.yamlr.dev/install.sh | sh
 ```
 
-### Container Image (Docker / Podman / CI)
+### Direct Install Script (Windows PowerShell)
+```powershell
+irm https://get.yamlr.dev/install.ps1 | iex
+```
+
+### Docker / OCI Container
 ```bash
-docker pull ghcr.io/yamlr/yamlr:latest
+docker run --rm -v "$(pwd):/work" ghcr.io/yamlr/yamlr:v0.1.7 scan /work
+```
+
+### VS Code Extension
+Install the `yamlr.yamlr-k8s` extension from the Visual Studio Marketplace:
+```bash
+code --install-extension yamlr.yamlr-k8s
+```
+
+### Verify Your Environment
+```bash
+yamlr --version
+yamlr doctor
 ```
 
 ---
 
-## 2. Quick Verification
+## 2. Initialize Your Workspace (`yamlr init`)
 
-Confirm that the native engine is functional:
+Run `yamlr init` in your manifest repository root:
 
 ```bash
-# Check installed binary version
-yamlr version
-
-# Run the built-in system doctor to verify embedded schemas and local write permissions
-yamlr doctor
+yamlr init
 ```
 
-Output:
-```text
-=== Yamlr System & Environment Doctor ===
-Platform:     linux / x86_64
-Version:      0.1.6 (Rust Native Standalone Core)
------------------------------------------
-[Check] Embedded K8s OpenAPI Schemas: PASSED (v1.21 - v1.37+ loadable, default v1.36)
-[Check] Forensic Catalogs & CIS Rules: PASSED (79 production traps, 16 deprecations)
-[Check] External Toolchains on PATH: PASSED (helm: OK, kustomize: OK)
-[Check] Workspace Configuration: PASSED (using built-in zero-config defaults)
-[Check] Healing Engine Self-Test: PASSED (healing engine functional)
-[Check] Journal / WAL Write Access: PASSED
------------------------------------------
-Doctor Result: ALL CHECKS PASSED. Engine is production-ready.
+This creates a `.yamlr.yaml` configuration file tuned for your workspace (for example, Flat Kubernetes Manifests, Helm charts, or Kustomize overlays) with a default target version of **`1.36`**.
+
+To overwrite an existing `.yamlr.yaml`:
+```bash
+yamlr init --force
 ```
 
 ---
 
 ## 3. Your First Manifest Audit (`yamlr scan`)
 
-Navigate to any directory containing Kubernetes YAML files and execute:
+Run a read-only audit on your manifests directory:
 
 ```bash
-yamlr scan .
+yamlr scan ./manifests
 ```
 
-### What Happens Behind the Scenes:
-1. **Concrete Syntax Tree (CST) Sharding:** Slices all YAML streams into `NativeShard` tokens, preserving comments, line breaks, and whitespace.
-2. **Topological ResourceGraph Assembly:** Reconciles cross-resource references (matching `Service.spec.selector` against `Deployment.spec.template.metadata.labels`, verifying `Ingress` routes, and checking `ConfigMap` keys).
-3. **Forensic Inspection:** Tests workloads against 79 native detectors, Kubernetes OpenAPI v1.36 schemas, and CIS Benchmark v1.8.0 standards.
-4. **Zero-Side-Effect Guarantee:** `yamlr scan` is strictly read-only. It will never modify a single byte on disk.
+### What `yamlr scan` Checks
+* **No Files Modified:** `scan` is strictly read-only.
+* **Offline Kubernetes OpenAPI Validation:** Validates resources against embedded OpenAPI schemas (**default `1.36`**, supporting **`v1.21` through `v1.37`** completely offline, with `yamlr schema fetch <VERSION>` for newer upstream releases).
+* **Cross-Resource Integrity:** Verifies links across Services, Deployments, Ingresses, ConfigMaps, Secrets, ServiceAccounts, HPAs, PDBs, and PVCs.
+* **API Deprecations & Security Hygiene:** Checks for retired Kubernetes `apiVersion` strings and pod/workload hardening issues.
 
-### Target Specific Kubernetes Versions
-Auditing against upcoming API deprecations (e.g., validating against Kubernetes 1.31):
+Override the target Kubernetes version at runtime when testing an upcoming cluster upgrade:
 ```bash
-yamlr scan ./k8s -k 1.31
+yamlr scan ./manifests --k8s-version 1.37
+```
+
+Export machine-readable SARIF 2.1.0 or JSON reports:
+```bash
+yamlr scan ./manifests --sarif -f yamlr.sarif
+yamlr scan ./manifests --json
 ```
 
 ---
 
-## 4. Previewing Fixes Without Risk (`yamlr diff`)
+## 4. Previewing Auto-Repairs Safely (`yamlr diff` / `yamlr heal`)
 
-Before letting any automated tool modify your files, verify its proposed changes visually:
+Yamlr uses a non-destructive **preview-by-default** workflow:
 
 ```bash
+# Show unified diff of proposed changes without modifying files
 yamlr diff ./manifests
-# or:
-yamlr heal ./manifests --dry-run --diff
-```
 
-Yamlr displays a colorized, unified POSIX diff showing the exact AST mutations proposed:
+# Or inspect proposed heal changes with exit code 1 when fixes exist
+yamlr heal ./manifests --diff
 
-```diff
---- deploy/payment-service.yaml (original)
-+++ deploy/payment-service.yaml (healed)
-@@ -10,7 +10,7 @@
-   ports:
-   - name: http
-     port: 80
--    targetPort: 8080 # [NET-001] Mismatched containerPort (pod declares 3000)
-+    targetPort: 3000 # [NET-001] Synchronized with payment-api containerPort
-   selector:
-     app: payment-processor
+# Preview remediation summary without full diff lines
+yamlr heal ./manifests --dry-run --summary
 ```
 
 ---
 
-## 5. Autonomous Remediation (`yamlr heal`)
+## 5. Applying Repairs & Atomic Rollback
 
-When you are ready to apply verified remediations:
+Once you approve the previewed diff, apply repairs cleanly while keeping comments and layout intact:
 
 ```bash
 yamlr heal ./manifests --apply
 ```
 
-### What Happens During Healing:
-1. **Comment-Preserving CST Mutation:** Repairs schema typos, deprecations, and selector mismatches while keeping 100% of `# comments` and indentation intact.
-2. **Topological Multi-Doc Ordering:** Reorders multi-document streams so foundational resources (`CRD`, `Namespace`) precede dependents (`CustomResource`, `Deployment`).
-3. **Write-Ahead Log (WAL) Journaling:** Records pre-mutation byte snapshots in `.yamlr/wal/` prior to writing to disk.
+Every `yamlr heal --apply` run records pre-edit snapshots locally so you can restore files immediately if needed:
 
-### Instant Single-Command Rollback
-If you ever need to revert applied remediations:
 ```bash
-yamlr rollback ./manifests
+# List recent healing transactions
+yamlr rollback --list
+
+# Revert the latest transaction (or pass a specific <transaction> ID)
+yamlr rollback
+```
+
+To normalize key ordering cleanly to canonical Kubernetes style without full remediation:
+```bash
+yamlr fmt ./manifests         # Preview to stdout
+yamlr fmt --write ./manifests # Write formatted files in-place
 ```
 
 ---
 
-## 6. Interactive Onboarding (`yamlr welcome` & `yamlr demo`)
+## 6. Using the Python SDK
 
-To explore Yamlr's comment-preserving remediation interactively:
+After `pip install yamlr`, you can call the native Rust engine directly from Python scripts and CI tools:
 
-```bash
-# Run the built-in walkthrough demo
-yamlr demo
+```python
+import yamlr
 
-# Display the onboarding quick start guide
-yamlr welcome
+manifest = """
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web # production API
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          ports:
+            - containerPort: 8080
+              protocol: tcp
+"""
+
+healed, warnings = yamlr.heal_manifest(manifest, target_version="1.36")
+violations = yamlr.scan_manifest(healed, target_version="1.36")
+print(healed)
 ```
 
 ---
 
-## 7. Next Steps
-
-- **Configure Repository Defaults:** [Configuration Guide (`.yamlr.yaml`)](/docs/configuration)
-- **CI/CD Integration:** [Automate Pre-commit & GitHub Actions](/docs/ci-cd-integration)
-- **Review All Detectors:** [Diagnostic Code Catalog](/docs/diagnostic-codes)
-- **Deep-Dive Architecture:** [Core Concepts & ResourceGraph](/docs/core-concepts)
+**Next Steps:**
+* [Configuration Guide (.yamlr.yaml)](/docs/configuration)
+* [Complete CLI Reference](/docs/cli-reference)
+* [CI/CD Integration & GitHub Actions](/docs/ci-cd-integration)

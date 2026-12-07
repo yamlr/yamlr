@@ -1,4 +1,4 @@
-.TH "YAMLR-FIX" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-FIX" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBInstant Zero-Configuration Auto-Repair\fR
 .PP
 The \fBfix\fR command is the zero-configuration auto-repair pathway for Kubernetes manifests, applying safe, non-destructive schema upgrades, deprecation migrations, and syntax fixes without requiring complex flags.
@@ -22,7 +22,7 @@ Equivalent to running \fByamlr heal --apply\fR with conservative, deterministic 
   **Atomic Invariant Rollback**: Verifies the mutated document before writing to disk; rolls back immediately if any syntax invariant is violated.
 .SH "FLAGS"
 .IP "\(bu" 2
-  \fB-k, --k8s-version <VERSION>\fR: Target Kubernetes version (default: \fB1.30\fR).
+  \fB-k, --k8s-version <VERSION>\fR: Target Kubernetes version (default: \fB1.36\fR).
 .IP "\(bu" 2
   \fB--diff\fR: Display colorized inline word diff before applying mutations.
 .IP "\(bu" 2

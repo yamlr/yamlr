@@ -15,7 +15,7 @@ yamlr doctor [OPTIONS]
 *   `--fix`: Automatically repair local environment drift (e.g., initialize local schema cache).
 
 ### Targeting & Environment
-*   `--k8s-version <VERSION>`: Target Kubernetes schema version to diagnose (e.g., `1.30`, `1.31`).
+*   `--k8s-version <VERSION>`: Target Kubernetes schema version to diagnose (e.g., `1.36`, `1.31`).
 *   `--crd <PATH>`: Path to CustomResourceDefinition manifests to validate against the engine parser.
 
 ## Verification Checklist

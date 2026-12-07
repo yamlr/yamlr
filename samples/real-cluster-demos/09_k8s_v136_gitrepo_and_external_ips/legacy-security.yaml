@@ -1,0 +1,31 @@
+# Demo 09 (v1.36 Deprecation & Security Audit — SEC-024 + NET-022):
+# Trap 1: Pod mounts removed 'gitRepo' volume (CVE-2024-9042 / deprecated K8s v1.35+)
+#         Rejected by modern clusters & flagged HIGH SEC-024 by yamlr scan + Advisory
+# Trap 2: Service exposes spec.externalIPs (CVE-2020-8554 MiTM exposure)
+#         Flagged HIGH NET-022 without silently breaking production traffic!
+apiVersion: v1
+kind: Pod
+metadata:
+  name: legacy-git-loader
+spec:
+  volumes:
+    - name: repo-src
+      gitRepo:
+        repository: https://github.com/example/manifests.git
+  containers:
+    - name: app
+      image: registry.k8s.io/pause:3.10
+      volumeMounts:
+        - name: repo-src
+          mountPath: /src
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-vip-svc
+spec:
+  externalIPs:
+    - 198.51.100.25
+  ports:
+    - name: http
+      port: 80

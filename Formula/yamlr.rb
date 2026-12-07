@@ -6,26 +6,26 @@
 class Yamlr < Formula
   desc "Reconcile and repair Kubernetes configurations before deployment"
   homepage "https://yamlr.dev"
-  version "0.1.6"
+  version "0.1.7"
   license :cannot_represent
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://get.yamlr.dev/v#{version}/yamlr-macos-aarch64.tar.gz"
-      sha256 "530dba44fc1fc767f1e45ad885f7fda42bfa66fd48cda44cc3acd30b01de677d"
+      sha256 "776a2c5af68d8a4118e6dcd65ccce48becd16692fc1a6331b5b7aa644c2a8b49"
     else
       url "https://get.yamlr.dev/v#{version}/yamlr-macos-x86_64.tar.gz"
-      sha256 "016c778ce62c4cef05707684117fc03ab81390e383e013213a580b7226ef78da"
+      sha256 "8ce6a64ce4a6bfb34404639b157d545ac6905aef3f83572e4881bfda361274b2"
     end
   end
 
   on_linux do
     if Hardware::CPU.arm?
       url "https://get.yamlr.dev/v#{version}/yamlr-linux-aarch64.tar.gz"
-      sha256 "7088c8a2ccc8186695c9d30d6d30a9f1fd4652e95916def9d9d5d9e350de604f"
+      sha256 "bb678b6f256a594c69488047044ceb01608b8ceb80d7d40f92ac1699e8c9f369"
     else
       url "https://get.yamlr.dev/v#{version}/yamlr-linux-x86_64.tar.gz"
-      sha256 "d189ef8fff3873c57fa5848851b37aa09243fc416a205f0b3a5a660ce300e871"
+      sha256 "3f53041251ebd57fb76829f90a4242168e262d52f01389b50a962adcbb224133"
     end
   end
 

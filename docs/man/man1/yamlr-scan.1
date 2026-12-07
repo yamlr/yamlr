@@ -1,4 +1,4 @@
-.TH "YAMLR-SCAN" "1" "November 2026" "Yamlr Manual" "User Commands"
+.TH "YAMLR-SCAN" "1" "December 2026" "Yamlr Manual" "User Commands"
 \fBManifest Audit & Schema Validation Gate\fR
 .PP
 The \fByamlr scan\fR command audits Kubernetes manifests, Helm templates, Kustomize overlays, and directory trees for schema violations, deprecated APIs, security misconfigurations, and cross-resource topological integrity faults.
@@ -15,7 +15,7 @@ yamlr scan .
 yamlr scan ./manifests/deployment.yaml
 
 # Validate against specific Kubernetes release schema
-yamlr scan ./k8s --k8s-version 1.30
+yamlr scan ./k8s --k8s-version 1.36
 
 # CI/CD Quality Gate: fail on errors
 yamlr scan ./deploy --fail-on error
@@ -30,7 +30,7 @@ yamlr scan ./manifests --sarif -f results.sarif
 \fB[PATH]\fR: Manifest file or directory to scan (defaults to \fB.\fR).
 .SS "Schema & Versions"
 .IP "\(bu" 2
-\fB-k, --k8s-version <VERSION>\fR: Target Kubernetes OpenAPI schema version (e.g. \fB1.28\fR, \fB1.30\fR, \fB1.36\fR). Visible alias: \fB--kube-version\fR. Defaults to \fB1.36\fR.
+\fB-k, --k8s-version <VERSION>\fR: Target Kubernetes OpenAPI schema version (e.g. \fB1.28\fR, \fB1.36\fR, \fB1.36\fR). Visible alias: \fB--kube-version\fR. Defaults to \fB1.36\fR.
 .IP "\(bu" 2
 \fB--crd <PATH>\fR: Path to custom CRD definitions file or directory to extend schema validation.
 .SS "Output Formatting"
@@ -73,11 +73,11 @@ yamlr scan ./manifests --sarif -f results.sarif
 .IP "\(bu" 2
 \fB1\fR (\fBEXIT_VIOLATIONS\fR): Violations found meeting or exceeding the \fB--fail-on\fR threshold.
 .IP "\(bu" 2
-\fB2\fR (\fBEXIT_USAGE\fR): Invalid arguments or unknown option passed.
+\fB2\fR (\fBEXIT_SYNTAX_ERROR\fR): Malformed YAML syntax detected.
 .IP "\(bu" 2
-\fB4\fR (\fBEXIT_SYNTAX_ERROR\fR): Malformed YAML syntax or non-existent target path.
+\fB3\fR (\fBEXIT_CONFIG_ERROR\fR): Invalid CLI arguments or configuration.
 .IP "\(bu" 2
-\fB124\fR (\fBEXIT_SYSTEM_ERROR\fR): I/O or filesystem error.
+\fB4\fR (\fBEXIT_SYSTEM_ERROR\fR): Unreadable path or filesystem I/O failure.
 .SH "EXAMPLES"
 \fBRun in GitHub Actions with SARIF upload:\fR
 .PP

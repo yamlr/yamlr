@@ -1,54 +1,53 @@
-# 🪝 Yamlr Pre-Commit Hook Integration Guide
+# Pre-Commit Hook Integration Guide
 
-**Speed Gate:** $< 2.0\text{s}$ per commit ($2\text{ms}$ per-file fast path)  
-**Safety Notes:** Review proposed changes before committing; comment and layout preservation depends on the YAML input and the transformations applied.
+Catch invalid schemas, broken selectors, deprecated APIs, and unformatted YAML on every local Git commit before code leaves your workstation.
 
 ---
 
-## Quick Setup (.pre-commit-config.yaml)
+## Quick Setup (`.pre-commit-config.yaml`)
 
-Add Yamlr directly to your repository's `.pre-commit-config.yaml`:
+Add Yamlr to your repository's `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
   - repo: https://github.com/yamlr/yamlr
-    rev: v0.1.6
+    rev: v0.1.7
     hooks:
-      # Option A (Recommended): Safe read-only preview (blocks commit and shows diff if repairs needed)
+      # Safe read-only preview (blocks commit and displays fixes needed)
       - id: yamlr-heal
 
-      # Option B: In-place auto-remediation before commit
+      # Or auto-repair manifests in-place before commit:
       # - id: yamlr-heal-apply
 
-      # Option C: Read-only diff preview without modifying files
-      # - id: yamlr-diff
-      #   args: ["--unified"]
-
-      # Option C: Canonical OpenAPI key formatting
+      # Canonical Kubernetes formatting:
       # - id: yamlr-fmt
       #   args: ["-w"]
-      
-      # Option D: Audit and block commit on schema errors
-      # - id: yamlr-scan
-      #   args: ["--fail-on", "error"]
+
+      # Block commit on CRITICAL/ERROR violations:
+      - id: yamlr-scan
+        args: ["--fail-on", "error"]
 ```
 
-Then install the hook:
+Install the Git hooks locally:
+
 ```bash
 pre-commit install
 ```
 
 ---
 
-## 🏎 Performance & Latency Profile
+## Built-In Zero-Dependency Git Hook
 
-| Metric | Target Budget | Yamlr Fast-Path Result |
-|:---|:---:|:---:|
-| **Single Manifest Check** | $< 200\text{ms}$ | **2ms** |
-| **10-File Batch Check** | $< 1000\text{ms}$ | **14ms** |
-| **Full Repo Check (100 files)** | $< 2000\text{ms}$ | **98ms** |
+Prefer not to install the Python `pre-commit` runner? Install Yamlr's standalone Git hook directly:
+
+```bash
+yamlr install --git-hook
+```
 
 ---
 
-## Review and validate proposed changes
-Use `yamlr diff` to review proposed changes before applying them. Yamlr performs validation as part of supported healing flows, but validation does not guarantee that every manifest is semantically correct for a particular cluster or deployment. Keep your normal version-control review and recovery process in place.
+## Safety Guarantees
+
+* **Non-Destructive Preview Option:** `yamlr-heal` and `yamlr-diff` inspect staged files without modifying them unless `yamlr-heal-apply` or `--apply` is selected.
+* **Schema-Verified Edits:** Any edit that fails target Kubernetes OpenAPI validation is aborted before touching the file on disk.
+* **Offline Execution:** Hooks run entirely locally with no network calls or cluster credentials.

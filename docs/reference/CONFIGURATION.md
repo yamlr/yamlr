@@ -1,193 +1,117 @@
 # Workspace Configuration (`.yamlr.yaml`)
 
-This document is the definitive specification for `.yamlr.yaml`, the repository configuration file that controls the behavior of the Yamlr Safety & Healing Engine.
-
-By committing `.yamlr.yaml` to the root of your repository, you guarantee that every engineer on your team, as well as automated CI/CD runners, evaluates Kubernetes manifests against identical schema targets, severity thresholds, and architectural guardrails.
+Commit `.yamlr.yaml` at the root of your repository so every engineer, pre-commit hook, and CI runner evaluates manifests against the same Kubernetes target version and policy thresholds.
 
 ---
 
 ## Table of Contents
 
 1. [Bootstrapping Configuration (`yamlr init`)](#1-bootstrapping-configuration-yamlr-init)
-2. [Complete Annotated Reference Specification](#2-complete-annotated-reference-specification)
-3. [Configuration Resolution Order](#3-configuration-resolution-order)
-4. [Autonomous Healing Policies](#4-autonomous-healing-policies)
-5. [CRD & Custom Schema Ingestion](#5-crd--custom-schema-ingestion)
-6. [Resetting Configuration (`yamlr admin config-reset`)](#6-resetting-configuration-yamlr-admin-config-reset)
+2. [Supported Configuration Keys](#2-supported-configuration-keys)
+3. [Precedence Rules](#3-precedence-rules)
+4. [Custom CRD Schema Ingestion](#4-custom-crd-schema-ingestion)
+5. [Resetting Configuration (`yamlr admin config-reset`)](#5-resetting-configuration-yamlr-admin-config-reset)
 
 ---
 
 ## 1. Bootstrapping Configuration (`yamlr init`)
 
-To bootstrap a production-ready `.yamlr.yaml` file tailored to your repository:
+Create `.yamlr.yaml` automatically in any directory:
 
 ```bash
 yamlr init
 ```
 
-The `init` engine automatically inspects the workspace directory:
-* Detects Helm charts (`Chart.yaml`, `values.yaml`, `charts/`).
-* Detects Kustomize overlays (`kustomization.yaml`).
-* Detects standard flat Kubernetes manifests.
-* Generates a `.yamlr.yaml` file with sensible defaults and target Kubernetes version `1.30`.
+`yamlr init` inspects your workspace (standard YAML manifests, Helm `Chart.yaml`, or Kustomize `kustomization.yaml`) and writes `.yamlr.yaml` with sensible defaults and **`k8s_version: "1.36"`**.
 
-To overwrite an existing configuration file:
+Overwrite an existing `.yamlr.yaml`:
+
 ```bash
 yamlr init --force
 ```
 
 ---
 
-## 2. Complete Annotated Reference Specification
+## 2. Supported Configuration Keys
 
-Below is the complete specification of all configuration keys recognized by the native Rust engine:
+Below are all configuration keys parsed by Yamlr in `.yamlr.yaml`:
 
 ```yaml
-# Yamlr Manifest Safety & Autonomous Resolution Configuration
-# Schema: https://yamlr.dev/schema/v1.json
-
+# Yamlr workspace configuration
 version: 1
-project_type: "Standard Kubernetes Manifests" # Detected project type
+project_type: "Standard Kubernetes Manifests"
 
-# Target Kubernetes version for schema validation and API deprecation checks.
-# Supported versions: "1.21" through "1.37+" (Defaults to "1.36").
+# Target Kubernetes OpenAPI version for validation and migration checks.
+# Embedded offline range: "1.21" through "1.37" (Default: "1.36").
 k8s_version: "1.36"
 
-# CI/CD Gate Threshold: error, warning, note, any, info, none
-# Scan/check commands return exit code 1 if violations meet or exceed this level.
+# Minimum violation severity that causes check/scan to exit 1.
+# Allowed values: "error", "warning", "note", "info", "any", "none"
 fail_on: "error"
 
-# Pre-write AST validation delta gate: enforce | shadow | off
+# Pre-write schema validation gate before applying edits.
+# Allowed values: "enforce", "shadow", "off"
 schema_gate: "enforce"
 
-# Autonomous Healing Policies
-healing:
-  # Global toggle for automated AST repairs
-  enabled: true
-
-  # Guarantees 100% preservation of comments, inline docs, and whitespace layout
-  preserve_comments: true
-
-  # Normalizes ':latest' tags or enforces imagePullPolicy: Always (SEC-002)
-  pin_latest_tags: true
-
-  # Drops dangerous Linux capabilities (SYS_ADMIN, NET_ADMIN) and sets drop: [ALL] (BST-005)
-  drop_all_capabilities: true
-
-  # Enforces read-only root filesystems and synthesizes /tmp emptyDir mounts (SEC-012)
-  enforce_read_only_root_fs: true
-
-  # Re-orders multi-document streams and stamps ArgoCD/Flux sync waves (GTO-002)
-  gitops_wave_stamping: true
-
-# Schema & Custom Resource Definition (CRD) Settings
+# Optional Custom Resource Definition (CRD) schema directory.
 schemas:
-  # Dynamically ingest custom CRDs discovered in the workspace during scan/heal
-  auto_ingest_crds: true
-
-  # Directory containing custom CRD YAML files
   custom_crds_dir: "./crds"
-
-# Telemetry & Compliance
-telemetry:
-  # Anonymous operational metrics (time saved, outages prevented).
-  # Defaults to false for strict air-gapped zero-data egress compliance.
-  enabled: false
-
-# Fine-grained Rule Configuration & Suppression
-rules:
-  # Minimum health score (0-100) required to pass CI
-  threshold: 80
-
-  # Specific Rule IDs to silence across the repository
-  ignore:
-    - "SEC-003" # Ignore namespace pollution if targeting single-namespace cluster
-    - "REL-010" # Ignore proportional resource warnings for dedicated batch jobs
-
-# Cross-Resource Reference Alignment (Rules REF-006 & NET-020)
-# By default, misspelled ConfigMap/Secret keys and Ingress port names produce explainable
-# S0 Advisories (catching CreateContainerConfigError and 502 Bad Gateway without risk).
-# Set to true to authorize autonomous S2 in-place alignment for unambiguous distance-1 typos.
-allow-reference-alignment: false
 ```
+
+### Field Reference
+
+| Key | Type | Default | Description |
+|:--|:--|:--|:--|
+| `version` | integer | `1` | Configuration file schema version. |
+| `project_type` | string | Auto-detected | Informational workspace classification generated by `yamlr init`. |
+| `k8s_version` | string | `"1.36"` | Target Kubernetes minor version (`"1.21"`–`"1.37"` offline, or newer versions pre-fetched with `yamlr schema fetch`). |
+| `fail_on` | string | `"error"` | Threshold severity controlling non-zero gate exit (`1`) for `scan` and `check`. |
+| `schema_gate` | string | `"enforce"` | Controls pre-write schema validation safety checks (`enforce`, `shadow`, `off`). |
+| `schemas.custom_crds_dir` | string (optional) | `null` | Directory containing CRD YAML manifests used to validate Custom Resources locally. |
 
 ---
 
-## 3. Configuration Resolution Order
+## 3. Precedence Rules
 
-When resolving configuration settings (such as the target Kubernetes schema version or CI failure thresholds), Yamlr applies a strict hierarchy of precedence:
+Settings resolve in this order (highest priority first):
 
-```
-┌────────────────────────────────────────────────────────┐
-│ 1. CLI Explicit Flags (e.g. -k 1.31, --fail-on warning)│ (Highest Precedence)
-└──────────────────────────┬─────────────────────────────┘
-                           │
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│ 2. Environment Variables (e.g. YAMLR_K8S_VERSION=1.31) │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│ 3. Workspace Configuration File (`.yamlr.yaml`)        │
-└──────────────────────────┬─────────────────────────────┘
-                           │
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│ 4. Built-in Native Defaults (K8s 1.30, fail-on: error) │ (Lowest Precedence)
-└────────────────────────────────────────────────────────┘
-```
+1. **CLI Flags** (e.g., `yamlr scan . --k8s-version 1.37 --fail-on warning`)
+2. **Workspace `.yamlr.yaml`** in the repository root / target directory
+3. **Built-in Defaults** (`k8s_version: "1.36"`, `fail_on: "error"`, `schema_gate: "enforce"`)
 
 ---
 
-## 4. Autonomous Healing Policies
+## 4. Custom CRD Schema Ingestion
 
-### `preserve_comments: true`
-Instructs the Concrete Syntax Tree (CST) engine to maintain every `# comment`, inline developer remark, and licensing header with byte-level fidelity during AST rewriting.
+Validate custom operators (Cert-Manager, Argo CD, Istio, Prometheus Operator, internal CRDs) cleanly offline:
 
-### `drop_all_capabilities: true`
-Configures workloads according to CIS Kubernetes Benchmark v1.8.0 Section 5.2.7 and Pod Security Standards (PSS Restricted profile):
-```yaml
-securityContext:
-  capabilities:
-    drop:
-      - ALL
-```
-
-### `enforce_read_only_root_fs: true`
-Configures `readOnlyRootFilesystem: true` across container security contexts, while automatically synthesizing `/tmp` `emptyDir` scratch volumes so applications can write temporary cache files without failure.
-
-### `gitops_wave_stamping: true`
-Stamps standard ArgoCD and Flux synchronization waves (`argocd.argoproj.io/sync-wave` or `fluxcd.io/sync-wave`) to ensure foundational resources (`CustomResourceDefinition`, `Namespace`, `ConfigMap`) are applied before dependent workloads (`Deployment`, `CustomResource`).
-
----
-
-## 5. CRD & Custom Schema Ingestion
-
-To validate Custom Resources (e.g., Cert-Manager `Certificate`, Prometheus `ServiceMonitor`, Istio `VirtualService`), Yamlr can ingest CRDs dynamically:
-
+### Option A: Workspace Directory via `.yamlr.yaml`
 ```yaml
 schemas:
-  auto_ingest_crds: true
-  custom_crds_dir: "./manifests/crds"
+  custom_crds_dir: "./deploy/crds"
 ```
 
-You can also pass custom CRDs on the fly via the CLI:
+### Option B: CLI Flag or Local Cache Ingestion
 ```bash
-yamlr scan ./manifests --crd ./manifests/crds/cert-manager-crd.yaml
+# Persist CRD OpenAPI schemas into Yamlr's local workspace cache
+yamlr schema ingest ./deploy/crds
+
+# Or pass CRD schemas directly per command
+yamlr scan ./manifests --crd ./deploy/crds
+yamlr heal ./manifests --crd ./deploy/crds --diff
+
+# List and manage cached schemas
+yamlr schema list
+yamlr schema fetch 1.38
+yamlr schema clean
 ```
 
 ---
 
-## 6. Resetting Configuration (`yamlr admin config-reset`)
+## 5. Resetting Configuration (`yamlr admin config-reset`)
 
-To restore your repository to zero-config defaults without manual file deletion:
+Reset workspace configuration safely back to factory defaults:
 
 ```bash
 yamlr admin config-reset
-```
-
-Output:
-```text
-[OK] Removed local .yamlr.yaml configuration file.
 ```

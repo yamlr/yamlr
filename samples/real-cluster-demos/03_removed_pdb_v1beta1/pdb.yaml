@@ -1,0 +1,14 @@
+# Demo 03 (Cluster Upgrade): Removed policy/v1beta1 PodDisruptionBudget
+# Problem: K8s >= v1.25 rejects policy/v1beta1 PodDisruptionBudget manifests.
+# Safety Gate: yamlr verifies non-empty spec.selector before promoting to policy/v1
+# so PDB rules never accidentally match every Pod in the namespace.
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: checkout-quorum-pdb
+  # Keep eviction budget rationale during upgrade
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: checkout

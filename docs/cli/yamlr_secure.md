@@ -31,7 +31,7 @@ yamlr secure ./k8s -o ./k8s/network-policies.yaml
 
 * `0` (`EXIT_SUCCESS`): Policies synthesized successfully.
 * `1` (`EXIT_VIOLATIONS`): Specified target path does not exist.
-* `124` (`EXIT_SYSTEM_ERROR`): Manifest discovery or file read failure.
+* `4` (`EXIT_SYSTEM_ERROR`): Unreadable path or filesystem I/O failure.
 
 ## Related Commands
 

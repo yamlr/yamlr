@@ -311,7 +311,7 @@ Interactive by default.
 | `-a, --apply` | Atomically commit healed changes to disk with WAL snapshot | ✅ Free |
 | `-d, --dry-run` | Preview changes without modifying files on disk | ✅ Free |
 | `--diff` | Display unified color diff of proposed changes | ✅ Free |
-| `-k, --k8s-version <V>` | Target Kubernetes version for API upgrades (e.g. `1.30`) | ✅ Free |
+| `-k, --k8s-version <V>` | Target Kubernetes version for API upgrades (e.g. `1.36`) | ✅ Free |
 | `--workspace <DIR>` | Explicit workspace root directory for resource indexing | ✅ Free |
 | `--generate-stubs` | Synthesize placeholder definitions for missing refs | ✅ Free |
 | `--ingest-opa <PATH>` | Ingest external OPA constraint report for auto-healing | ✅ Free |
