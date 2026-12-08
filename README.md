@@ -173,16 +173,56 @@ jobs:
           sarif_file: yamlr.sarif
 ```
 
-### Model Context Protocol (MCP) Server for AI Coding Agents
-Yamlr includes a native Model Context Protocol server. AI coding assistants (Cursor, Claude Code, GitHub Copilot) use Yamlr as a zero-latency, offline verification compiler before persisting manifests to disk:
+<!-- mcp-name: io.github.yamlr/yamlr -->
 
+### Model Context Protocol (MCP) Server & AI Coding Agent Guardrails
+Yamlr includes a native offline MCP server over `stdio` (`yamlr_scan`, `yamlr_heal`) so AI coding agents validate and repair Kubernetes YAML before writing manifests to disk:
+
+- **Claude Code (1-line CLI install):**
+  ```bash
+  claude mcp add yamlr -- yamlr mcp
+  # Or zero-install via PyPI uvx:
+  claude mcp add yamlr -- uvx --from yamlr yamlr mcp
+  ```
+- **Cursor (`.cursor/mcp.json`):**
+  ```json
+  {
+    "mcpServers": {
+      "yamlr": { "command": "yamlr", "args": ["mcp"] }
+    }
+  }
+  ```
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`):**
+  ```json
+  {
+    "servers": {
+      "yamlr": { "type": "stdio", "command": "yamlr", "args": ["mcp"] }
+    }
+  }
+  ```
+
+#### Ready-Made Agent Instructions (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.github/copilot-instructions.md`)
+```markdown
+## Kubernetes YAML Safety Rule
+After generating or editing any Kubernetes YAML manifest, ALWAYS run `yamlr scan --fail-on error <file>` (or invoke `yamlr_scan` and `yamlr_heal` via MCP) to verify OpenAPI compatibility and preserve existing comments before finishing.
+```
+
+#### Automatic Validation Hook for Claude Code (`.claude/settings.json`)
+Validate every `.yaml`/`.yml` file write/edit automatically with zero prompting:
 ```json
 {
-  "mcpServers": {
-    "yamlr": {
-      "command": "yamlr",
-      "args": ["mcp"]
-    }
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys,subprocess; d=json.load(sys.stdin); p=d.get('tool_input',{}).get('file_path',''); sys.exit(subprocess.call(['yamlr','scan','--fail-on','error',p]) if p.endswith(('.yaml','.yml')) else 0)\""
+          }
+        ]
+      }
+    ]
   }
 }
 ```

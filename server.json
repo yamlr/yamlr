@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yamlr/yamlr",
+  "title": "Yamlr Kubernetes Manifest Healing & Validation",
+  "description": "Offline deterministic Kubernetes OpenAPI validator and CST comment-preserving manifest healer over stdio MCP (yamlr_scan, yamlr_heal).",
+  "version": "0.1.7",
+  "repository": {
+    "url": "https://github.com/yamlr/yamlr",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "yamlr",
+      "version": "0.1.7",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

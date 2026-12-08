@@ -1,0 +1,12 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      k8s_version:
+        type: string
+        description: Target Kubernetes OpenAPI schema version
+        default: "1.36"
+  commandFunction:
+    command: yamlr
+    args: ["mcp"]

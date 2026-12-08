@@ -1,5 +1,5 @@
 # 🔌 Yamlr Model Context Protocol (MCP) Integration Guide
-**The Autonomous Safety Compiler for AI Coding Agents (Cursor, Claude Desktop, Windsurf, AGY)**
+**The Autonomous Safety Compiler for AI Coding Agents (Claude Code, Cursor, GitHub Copilot, Claude Desktop, Windsurf, AGY)**
 
 > [!IMPORTANT]
 > **Why AI Agents Need Yamlr:**  
@@ -33,6 +33,28 @@ yamlr --version
 ---
 
 ## 🛠️ Client Configuration
+
+### 0. Claude Code & GitHub Copilot (1-Line Setup)
+
+**Claude Code (CLI):**
+```bash
+claude mcp add yamlr -- yamlr mcp
+# Or zero-install via PyPI uvx:
+claude mcp add yamlr -- uvx --from yamlr yamlr mcp
+```
+
+**VS Code & GitHub Copilot (`.vscode/mcp.json`):**
+```json
+{
+  "servers": {
+    "yamlr": {
+      "type": "stdio",
+      "command": "yamlr",
+      "args": ["mcp"]
+    }
+  }
+}
+```
 
 ### 1. Cursor IDE Setup
 
@@ -115,9 +137,9 @@ Yamlr exposes two high-performance tools natively over stdio JSON-RPC:
 
 ---
 
-## 🤖 The "Zero-Hallucination" Cursor & Agent Rule
+## 🤖 Ready-Made Agent Instructions (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, Copilot)
 
-To force AI agents to automatically validate and heal Kubernetes manifests before showing them to you, add this rule to your repository's `.cursorrules` or `.cursor/rules/k8s-yamlr.mdc`:
+To force AI agents to automatically validate and heal Kubernetes manifests before showing them to you, add this rule to `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.cursor/rules/k8s-yamlr.mdc`, or `.github/copilot-instructions.md`:
 
 ```markdown
 # Kubernetes Configuration Safety Guardrail
@@ -127,6 +149,30 @@ When generating, modifying, or reviewing any Kubernetes YAML manifest:
 2. ALWAYS invoke the `yamlr_heal` tool on the raw YAML content first to normalize schemas and preserve existing comments.
 3. If structural violations remain, invoke `yamlr_scan` to verify against the target Kubernetes OpenAPI version.
 4. Only return or save the healed manifest that passes Yamlr verification.
+```
+
+---
+
+## 🪝 Claude Code Auto-Validation Hook (`.claude/settings.json`)
+
+Run `yamlr scan --fail-on error` automatically whenever Claude Code creates or edits any `.yaml`/`.yml` file:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys,subprocess; d=json.load(sys.stdin); p=d.get('tool_input',{}).get('file_path',''); sys.exit(subprocess.call(['yamlr','scan','--fail-on','error',p]) if p.endswith(('.yaml','.yml')) else 0)\""
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 ---
